@@ -88,32 +88,6 @@
       g.shadowColor = "rgba(160,200,255,.9)"; g.shadowBlur = 14; g.fillText(ch, 64, 68);
     });
   }
-  /* identity labels: country pills (native script + English) and data-modality chips */
-  function pillTex(main, sub) {
-    return canvasTex(512, 256, (g, w, h) => {
-      const ph = sub ? 176 : 112, y0 = (h - ph) / 2;
-      g.fillStyle = "rgba(255,255,255,.95)"; roundRect(g, 8, y0, w - 16, ph, 36); g.fill();
-      g.strokeStyle = "rgba(61,123,255,.55)"; g.lineWidth = 4; roundRect(g, 8, y0, w - 16, ph, 36); g.stroke();
-      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#0c1430";
-      g.font = '700 64px "Instrument Sans","Noto Sans","Segoe UI",system-ui,sans-serif'; g.fillText(main, w / 2, sub ? y0 + 62 : h / 2 + 3, w - 56);
-      if (sub) { g.fillStyle = "#4a5a85"; g.font = '600 40px "Instrument Sans","Noto Sans","Segoe UI",system-ui,sans-serif'; g.fillText(sub, w / 2, y0 + 132, w - 56); }
-    });
-  }
-  function chipTex(word, kind) {
-    return canvasTex(256, 128, (g, w, h) => {
-      g.fillStyle = "#0c1430"; roundRect(g, 6, 20, w - 12, 88, 44); g.fill();
-      g.strokeStyle = "rgba(84,200,255,.9)"; g.lineWidth = 3; roundRect(g, 6, 20, w - 12, 88, 44); g.stroke();
-      g.fillStyle = "#54c8ff"; g.strokeStyle = "#54c8ff"; g.lineWidth = 5; g.lineCap = "round";
-      const cx = 56, cy = 64;
-      if (kind === "text") { g.font = '700 38px "Instrument Sans","Noto Sans",system-ui,sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Aa", cx, cy + 2); }
-      if (kind === "audio") [-18, -9, 0, 9, 18].forEach((dx, i) => { const hh = [8, 18, 28, 14, 22][i]; g.beginPath(); g.moveTo(cx + dx, cy - hh / 2); g.lineTo(cx + dx, cy + hh / 2); g.stroke(); });
-      if (kind === "image") { g.lineWidth = 4; roundRect(g, cx - 22, cy - 17, 44, 34, 6); g.stroke(); g.beginPath(); g.moveTo(cx - 17, cy + 11); g.lineTo(cx - 5, cy - 2); g.lineTo(cx + 3, cy + 6); g.lineTo(cx + 10, cy - 1); g.lineTo(cx + 18, cy + 11); g.stroke(); g.beginPath(); g.arc(cx + 11, cy - 8, 3.5, 0, Math.PI * 2); g.fill(); }
-      if (kind === "video") { g.lineWidth = 4; roundRect(g, cx - 22, cy - 17, 44, 34, 8); g.stroke(); g.beginPath(); g.moveTo(cx - 6, cy - 9); g.lineTo(cx + 10, cy); g.lineTo(cx - 6, cy + 9); g.closePath(); g.fill(); }
-      g.fillStyle = "#eaf0ff"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = '600 40px "Instrument Sans","Noto Sans","Segoe UI",system-ui,sans-serif'; g.fillText(word, 96, cy + 2);
-    });
-  }
-  const MARKETS = [["مصر", "Egypt", 26, 30], ["السعودية", "Saudi Arabia", 24, 45], ["Deutschland", "Germany", 51, 10], ["भारत", "India", 22, 79], ["中国", "China", 35, 105], ["日本", "Japan", 36, 138], ["Nigeria", "", 9, 8], ["Brasil", "Brazil", -10, -52], ["United States", "", 39, -98], ["México", "Mexico", 23, -102], ["Indonesia", "", -2, 115], ["South Africa", "", -29, 24], ["Россия", "Russia", 60, 90]];
-  const MODES = [["Text", "text"], ["Audio", "audio"], ["Image", "image"], ["Video", "video"]];
   const GLYPHS = ["A", "ع", "あ", "中", "Ж", "ह", "한", "ñ", "ß", "Ω", "ת", "ก", "ç", "ü", "Я", "語", "ک", "é"];
 
   /* ---------- geometry helpers ---------- */
@@ -209,58 +183,114 @@
     for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = arr[i]; arr[i] = arr[j]; arr[j] = x; }
     return arr;
   }
+  /* Palette per theme. body = [lit, shadow, rim]; dot = [core (facing the viewer), limb]. */
   const PAL = {
-    body: { d: [0x1d3a7a, 0x070f2e, 0x2f7dff], l: [0xcddeff, 0x85a8f5, 0x4d75e6] }, /* lit, shadow, rim */
-    glow: { d: 0x54c8ff, l: 0x6f96f5 },
-    land: { d: 0x9ad8ff, l: 0x16349a },
-    sea:  { d: 0x3d7bff, l: 0xffffff },
+    body: { d: [0x1b3a82, 0x050b24, 0x2f7dff], l: [0xf0f6ff, 0x8aaced, 0x5a88ee] },
+    glow: { d: 0x3f8cff, l: 0x7fa3f2 },
+    dot:  { d: [0xc4ecff, 0x2f7dff], l: [0x1636a8, 0x7f9fe8] },
+    grid: { d: 0x3d7bff, l: 0x6f8fe0 },
   };
   const PC = {}; Object.keys(PAL).forEach((k) => { PC[k] = {}; ['d', 'l'].forEach((m) => { const v = PAL[k][m]; PC[k][m] = Array.isArray(v) ? v.map((h) => new T.Color(h)) : new T.Color(v); }); });
   const VS_N = "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }";
-  function bodyMat() {
+  const LIGHT_DIR = new T.Vector3(-0.5, 0.6, 0.62).normalize(); /* camera-fixed key light: upper left */
+  function bodyMat() { /* the planet itself: soft lit/shadow gradient, thin rim, faint specular */
     return new T.ShaderMaterial({
-      uniforms: { uC0: { value: new T.Color() }, uC1: { value: new T.Color() }, uRim: { value: new T.Color() }, uOpacity: { value: 1 }, uL: { value: new T.Vector3(-0.45, 0.55, 0.7).normalize() } },
+      uniforms: { uC0: { value: new T.Color() }, uC1: { value: new T.Color() }, uRim: { value: new T.Color() }, uOpacity: { value: 1 }, uL: { value: LIGHT_DIR.clone() } },
       vertexShader: VS_N,
-      fragmentShader: "uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uRim; uniform float uOpacity; uniform vec3 uL; varying vec3 vN; varying vec3 vV; void main(){ float nl = clamp(dot(normalize(vN), uL), 0.0, 1.0); vec3 c = mix(uC1, uC0, smoothstep(0.0, 1.0, nl)); float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.6); c = mix(c, uRim, f * 0.75); gl_FragColor = vec4(c, uOpacity); }",
+      fragmentShader: "uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uRim; uniform float uOpacity; uniform vec3 uL; varying vec3 vN; varying vec3 vV; void main(){ vec3 n = normalize(vN); vec3 v = normalize(vV); float nl = clamp(dot(n, uL) * 0.5 + 0.5, 0.0, 1.0); vec3 c = mix(uC1, uC0, smoothstep(0.12, 0.95, nl)); float f = pow(1.0 - max(dot(n, v), 0.0), 3.4); c = mix(c, uRim, f * 0.62); float sp = pow(max(dot(reflect(-uL, n), v), 0.0), 34.0) * 0.22; c += sp; gl_FragColor = vec4(c, uOpacity); }",
       depthWrite: true, transparent: true,
     });
   }
-  function glowMat() { /* back-faced shell: soft halo that fades outward from the globe's edge */
+  function glowMat() { /* back-faced shell: a thin atmosphere that fades outward from the limb */
     return new T.ShaderMaterial({
-      uniforms: { uColor: { value: new T.Color() }, uOpacity: { value: 1 }, uPower: { value: 2.2 } },
+      uniforms: { uColor: { value: new T.Color() }, uOpacity: { value: 1 }, uPower: { value: 3.2 } },
       vertexShader: VS_N,
-      fragmentShader: "uniform vec3 uColor; uniform float uOpacity; uniform float uPower; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), uPower); gl_FragColor = vec4(uColor, clamp(f * 1.7, 0.0, 1.0) * uOpacity); }",
+      fragmentShader: "uniform vec3 uColor; uniform float uOpacity; uniform float uPower; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), uPower); gl_FragColor = vec4(uColor, clamp(f * 1.6, 0.0, 1.0) * uOpacity); }",
       blending: ADD, side: T.BackSide, depthWrite: false, transparent: true,
+    });
+  }
+  const uPx = { value: 800 }; /* drawing-buffer height, kept current by the render loop */
+  function dotMat(size) { /* round, depth-shaded dots: dense and bright in the middle, fading toward the limb */
+    return new T.ShaderMaterial({
+      uniforms: { uPx, uSize: { value: size }, uCore: { value: new T.Color() }, uLimb: { value: new T.Color() }, uOpacity: { value: 1 }, uL: { value: LIGHT_DIR.clone() } },
+      vertexShader: "uniform float uPx; uniform float uSize; uniform vec3 uL; varying float vF; varying float vL; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vec3 n = normalize(mat3(modelViewMatrix) * position); vF = dot(n, normalize(-mv.xyz)); vL = clamp(dot(n, uL) * 0.5 + 0.5, 0.0, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = max(uSize * projectionMatrix[1][1] * uPx * 0.5 / (-mv.z), 1.0); }",
+      fragmentShader: "uniform vec3 uCore; uniform vec3 uLimb; uniform float uOpacity; varying float vF; varying float vL; void main(){ if (vF < 0.0) discard; float d = length(gl_PointCoord - 0.5); float a = 1.0 - smoothstep(0.34, 0.5, d); if (a < 0.01) discard; vec3 col = mix(uLimb, uCore, smoothstep(0.04, 0.8, vF) * mix(0.55, 1.0, vL)); gl_FragColor = vec4(col, a * smoothstep(0.0, 0.32, vF) * uOpacity); }",
+      depthWrite: false, transparent: true,
     });
   }
   function occluder(s, r) {
     const m = s.m(bodyMat(), 1);
-    const o = new T.Mesh(s.g(new T.SphereGeometry(r, 56, 40)), m); o.renderOrder = -1;
-    const gm = s.m(glowMat(), 0.9), g = new T.Mesh(s.g(new T.SphereGeometry(r * 1.17, 48, 32)), gm); g.renderOrder = -2; o.add(g);
-    o.userData.follow = m; o.userData.glow = gm;
+    const o = new T.Mesh(s.g(new T.SphereGeometry(r, 64, 48)), m); o.renderOrder = -1;
+    const gm = s.m(glowMat(), 0.9), g = new T.Mesh(s.g(new T.SphereGeometry(r * 1.13, 48, 32)), gm); g.renderOrder = -2; o.add(g);
+    o.userData.follow = m; o.userData.glow = gm; o.userData.dots = [];
     return o;
   }
   function tintOcc(o) {
     const m = o.userData.follow, g = o.userData.glow, k = LIGHT ? "l" : "d", b = PC.body[k];
     m.uniforms.uC0.value.copy(b[0]); m.uniforms.uC1.value.copy(b[1]); m.uniforms.uRim.value.copy(b[2]); m.uniforms.uOpacity.value = m.opacity;
-    if (g) { g.uniforms.uColor.value.copy(PC.glow[k]); g.uniforms.uOpacity.value = g.opacity * (LIGHT ? 0.55 : 1); }
+    if (g) { g.uniforms.uColor.value.copy(PC.glow[k]); g.uniforms.uOpacity.value = g.opacity * (LIGHT ? 0.5 : 0.9); }
+    o.userData.dots.forEach((d) => { d.uniforms.uCore.value.copy(PC.dot[k][0]); d.uniforms.uLimb.value.copy(PC.dot[k][1]); d.uniforms.uOpacity.value = d.opacity; });
   }
-  /* Adds the whole planet to `spin`: dot-matrix continents on a shaded sphere + a soft halo. Returns { occ }. */
-  function earth(s, r, spin) {
-    const N = Math.max(2800, Math.round((low ? 7000 : 15000) * Math.pow(r / 2.4, 2))), spacing = Math.sqrt((4 * Math.PI * r * r) / N);
-    const land = [], sea = [];
-    fib(N, r).forEach((v) => {
-      const lat = 90 - (Math.acos(Math.max(-1, Math.min(1, v.y / r))) * 180) / Math.PI;
-      let lon = (Math.atan2(v.z, -v.x) * 180) / Math.PI - 180; if (lon < -180) lon += 360;
-      (isLand(lat, lon) ? land : sea).push(v);
-    });
+  /* The planet: a shaded sphere, a fine graticule and the continents as an even dot-matrix (rows of equal spacing, every other row offset).
+     opts.spacing = distance between dots in world units. Returns { occ }. */
+  function earth(s, r, spin, opts = {}) {
+    const spacing = (opts.spacing || 0.075) * (low ? 1.3 : 1), step = ((spacing / r) * 180) / Math.PI, rows = Math.round(180 / step), land = [];
+    for (let i = 0; i < rows; i++) {
+      const lat = 90 - (i + 0.5) * (180 / rows), n = Math.max(1, Math.round((360 * Math.cos((lat * Math.PI) / 180)) / step));
+      for (let j = 0; j < n; j++) { const lon = -180 + (j + (i % 2 ? 0.75 : 0.25)) * (360 / n); if (isLand(lat, lon)) land.push(ll2v(lat, lon, r * 1.004)); }
+    }
     const occ = occluder(s, r * 0.985); spin.add(occ);
-    const seaM = ptsMat(C.blue, spacing * 0.46); seaM.userData.lc = PC.sea.l;
-    const landM = ptsMat(C.sky, spacing * 0.8); landM.userData.lc = PC.land.l; landM.color.setHex(PAL.land.d);
-    spin.add(new T.Points(s.g(pointsGeo(shuffled(sea, 7))), s.m(seaM, 0.4)));
-    spin.add(new T.Points(s.g(pointsGeo(shuffled(land, 11))), s.m(landM, 0.95)));
+    const gm = lineMat(C.blue); gm.userData.lc = PC.grid.l;
+    spin.add(new T.LineSegments(s.g(latLong(r * 1.001, 6, 12, 120)), s.m(gm, LIGHT ? 0.3 : 0.2)));
+    const dm = s.m(dotMat(spacing * 0.72), 1); occ.userData.dots.push(dm);
+    spin.add(new T.Points(s.g(pointsGeo(shuffled(land, 11))), dm)); /* shuffled so the adaptive-quality thinning (drawRange) stays even over the whole planet */
     return { occ };
   }
+  /* ---------- identity symbols: round icon badges that orbit the planet (no text labels) ---------- */
+  const FONT = '"Instrument Sans","Noto Sans","Noto Sans Arabic","Noto Sans Devanagari","Noto Sans CJK SC","Segoe UI",system-ui,sans-serif';
+  function disc(g, tone) {
+    const navy = tone === "navy";
+    g.fillStyle = navy ? "#0c1430" : "rgba(255,255,255,.97)"; g.beginPath(); g.arc(96, 96, 84, 0, TAU); g.fill();
+    g.strokeStyle = navy ? "rgba(84,200,255,.95)" : "rgba(61,123,255,.65)"; g.lineWidth = navy ? 6 : 5; g.beginPath(); g.arc(96, 96, 84, 0, TAU); g.stroke();
+  }
+  const ICONS = {
+    text(g) { g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#eaf0ff"; g.font = `700 74px ${FONT}`; g.fillText("A", 80, 100); g.fillStyle = "#54c8ff"; g.font = `700 52px ${FONT}`; g.fillText("a", 124, 108); },
+    audio(g) { [[-40, 26], [-20, 54], [0, 82], [20, 46], [40, 64]].forEach(([dx, h], i) => { g.strokeStyle = i === 2 ? "#54c8ff" : "#eaf0ff"; g.lineWidth = 11; g.beginPath(); g.moveTo(96 + dx, 96 - h / 2); g.lineTo(96 + dx, 96 + h / 2); g.stroke(); }); },
+    image(g) { g.strokeStyle = "#eaf0ff"; g.lineWidth = 8; roundRect(g, 54, 60, 84, 68, 12); g.stroke(); g.beginPath(); g.moveTo(62, 118); g.lineTo(84, 92); g.lineTo(100, 108); g.lineTo(114, 94); g.lineTo(130, 118); g.stroke(); g.fillStyle = "#54c8ff"; g.beginPath(); g.arc(119, 79, 7, 0, TAU); g.fill(); },
+    video(g) { g.strokeStyle = "#eaf0ff"; g.lineWidth = 8; roundRect(g, 52, 62, 88, 68, 14); g.stroke(); g.fillStyle = "#54c8ff"; g.beginPath(); g.moveTo(86, 80); g.lineTo(86, 112); g.lineTo(114, 96); g.closePath(); g.fill(); },
+    lang(g) { g.strokeStyle = "#eaf0ff"; g.lineWidth = 8; g.lineJoin = "round"; roundRect(g, 48, 50, 58, 46, 12); g.stroke(); g.beginPath(); g.moveTo(62, 96); g.lineTo(58, 112); g.lineTo(76, 96); g.stroke();
+      g.fillStyle = "#54c8ff"; roundRect(g, 86, 80, 58, 46, 12); g.fill(); g.beginPath(); g.moveTo(130, 126); g.lineTo(136, 142); g.lineTo(116, 126); g.fill();
+      g.fillStyle = "#eaf0ff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `700 32px ${FONT}`; g.fillText("A", 77, 74); g.strokeStyle = "#0c1430"; g.lineWidth = 6; g.lineCap = "round"; [[100, 96, 130, 96], [100, 110, 122, 110]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); }); },
+    check(g) { g.strokeStyle = "#eaf0ff"; g.lineWidth = 8; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); g.moveTo(96, 48); g.lineTo(138, 63); g.lineTo(138, 96); g.bezierCurveTo(138, 120, 120, 136, 96, 146); g.bezierCurveTo(72, 136, 54, 120, 54, 96); g.lineTo(54, 63); g.closePath(); g.stroke();
+      g.strokeStyle = "#54c8ff"; g.lineWidth = 11; g.beginPath(); g.moveTo(77, 97); g.lineTo(91, 111); g.lineTo(117, 82); g.stroke(); },
+    person(g) { g.strokeStyle = "#eaf0ff"; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.arc(96, 76, 18, 0, TAU); g.stroke(); g.strokeStyle = "#54c8ff"; g.beginPath(); g.moveTo(60, 138); g.bezierCurveTo(60, 112, 78, 104, 96, 104); g.bezierCurveTo(114, 104, 132, 112, 132, 138); g.stroke(); },
+  };
+  function badgeTex(kind) { return canvasTex(192, 192, (g) => { disc(g, "navy"); ICONS[kind](g); }); }
+  function scriptTex(ch) { /* a language, shown only by its own script */
+    return canvasTex(192, 192, (g) => { disc(g, "white"); g.fillStyle = "#12235e"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = `600 ${ch.length > 1 ? 66 : 92}px ${FONT}`; g.fillText(ch, 96, 102, 130); });
+  }
+  function markerTex() { /* hub marker: white core, brand-blue ring, faint halo — reads on light and dark */
+    return canvasTex(128, 128, (g) => {
+      g.fillStyle = "rgba(61,123,255,.22)"; g.beginPath(); g.arc(64, 64, 58, 0, TAU); g.fill();
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(64, 64, 32, 0, TAU); g.fill();
+      g.strokeStyle = "#2f6bff"; g.lineWidth = 11; g.beginPath(); g.arc(64, 64, 32, 0, TAU); g.stroke();
+      g.fillStyle = "#2f6bff"; g.beginPath(); g.arc(64, 64, 12, 0, TAU); g.fill();
+    });
+  }
+  function marker(s, size) { const sp = new T.Sprite(s.m(new T.SpriteMaterial({ map: TEX.marker || (TEX.marker = markerTex()), depthWrite: false }), 1)); sp.scale.set(size, size, 1); return sp; }
+  /* A tilted orbit: a fine dashed track with round badges riding on it. Returns { ring, speed } for the caller to rotate. */
+  function orbit(s, parent, { radius, tilt, texes, size, speed }) {
+    const holder = new T.Group(); holder.rotation.set(tilt[0], tilt[1], tilt[2]); parent.add(holder);
+    const ring = new T.Group(); holder.add(ring);
+    const track = []; for (let k = 0; k <= 200; k++) { const a = (k / 200) * TAU; track.push(new T.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius)); }
+    const ln = new T.Line(s.g(pointsGeo(track)), s.m(new T.LineDashedMaterial({ color: 0x3d7bff, dashSize: 0.07, gapSize: 0.13, depthWrite: false }), 0.4)); ln.computeLineDistances(); holder.add(ln);
+    texes.forEach((tex, i) => {
+      const sp = new T.Sprite(s.m(new T.SpriteMaterial({ map: s.t(tex), depthWrite: false }), 1)); sp.scale.set(size, size, 1);
+      const a = (i / texes.length) * TAU; sp.position.set(Math.cos(a) * radius, 0, Math.sin(a) * radius); ring.add(sp);
+    });
+    return { ring, speed };
+  }
+  const SCRIPTS = ["A", "ع", "中", "あ", "Ж", "ह", "한", "ת"];
   const HUBS = [[51, 0], [40, -74], [35, 139], [-34, 18], [19, 73], [-23, -46], [30, 31], [1, 103], [-33, 151], [25, 55], [55, 37], [37, 127]];
   const ARC = { d0: new T.Color(C.sky), d1: new T.Color(C.blue), dh: new T.Color(C.teal), l0: new T.Color(0x2450d8), l1: new T.Color(0x3d7bff), lh: new T.Color(0x0b84d9) };
   function themeArc(m, i) {
@@ -270,13 +300,13 @@
   }
   const B = {};
 
-  /* 1 — PORTAL: data globe seen through a ring, glyphs + waveforms orbiting */
+  /* 1 — PORTAL: the planet seen through a ring. Round icon badges say what we do (text, audio, image, video, languages, quality); a second orbit carries the scripts we work in. No text labels. */
   B.portal = (s) => {
-    const G = s.group;
+    const G = s.group, R = 3.1;
     const portal = new T.Group(); G.add(portal);
     portal.add(new T.Mesh(s.g(new T.TorusGeometry(3.2, 0.02, 10, 220)), s.m(basic(C.mist), 0.95)));
     portal.add(new T.Mesh(s.g(new T.TorusGeometry(3.36, 0.007, 6, 220)), s.m(basic(C.teal), 0.7)));
-    const halo = new T.Mesh(s.g(new T.PlaneGeometry(10.5, 10.5)), s.m(basic(C.blue, { map: ringTex() }), 0.6));
+    const halo = new T.Mesh(s.g(new T.PlaneGeometry(10.5, 10.5)), s.m(basic(C.blue, { map: ringTex() }), 0.22));
     portal.add(halo);
     const dashes = new T.InstancedMesh(s.g(new T.BoxGeometry(0.018, 0.15, 0.018)), s.m(basic(C.sky), 0.75), 144);
     const d = new T.Object3D();
@@ -288,88 +318,31 @@
 
     const globe = new T.Group(); globe.position.z = -7; G.add(globe);
     const spin = new T.Group(); globe.add(spin); spin.rotation.z = 0.32;
-    const { occ } = earth(s, 2.4, spin); spin.rotation.y = (-(30 + 90) * Math.PI) / 180; /* open on Europe / Africa / Middle East */
+    const { occ } = earth(s, R, spin, { spacing: 0.105 }); spin.rotation.y = (-(30 + 90) * Math.PI) / 180; /* open on Europe / Africa / Middle East */
 
-    /* what the site is about, spelled out on the globe: markets in their own script + the four data types */
-    const labels = [], tA = new T.Vector3(), tB = new T.Vector3(), tC = new T.Vector3();
-    MARKETS.slice(0, low ? 9 : 13).forEach(([main, sub, la, lo]) => {
-      const [a2, o2] = onLand(la, lo), a = ll2v(a2, o2, 2.4), b = ll2v(a2, o2, 2.4 * 1.16);
-      const dot = sprite(s, C.teal, 0.2, 0.95, dotTex()); dot.position.copy(a); spin.add(dot);
-      spin.add(new T.Line(s.g(pointsGeo([a, b])), s.m(lineMat(C.sky), 0.55)));
-      const tag = new T.Sprite(s.m(new T.SpriteMaterial({ map: s.t(pillTex(main, sub)), depthWrite: false }), 1)); tag.scale.set(1.5, 0.75, 1); tag.position.copy(b); spin.add(tag);
-      labels.push({ tag, dot });
-    });
-    const chipTilt = new T.Group(); chipTilt.rotation.set(0.55, 0, -0.28); globe.add(chipTilt);
-    const chipRing = new T.Group(); chipTilt.add(chipRing);
-    MODES.forEach(([word, kind], i) => {
-      const ch = new T.Sprite(s.m(new T.SpriteMaterial({ map: s.t(chipTex(word, kind)), depthWrite: false }), 1)); ch.scale.set(1.05, 0.52, 1);
-      const a = (i / MODES.length) * TAU; ch.position.set(Math.cos(a) * 3.7, 0, Math.sin(a) * 3.7); chipRing.add(ch);
-    });
-    const faceLabels = (dt) => {
-      chipRing.rotation.y += dt * 0.14;
-      globe.getWorldPosition(tB);
-      labels.forEach((o) => {
-        o.dot.getWorldPosition(tA); tC.copy(camera.position).sub(tA).normalize(); tA.sub(tB).normalize();
-        const k = Math.min(1, Math.max(0, (tA.dot(tC) - 0.14) / 0.4));
-        o.tag.material.opacity = k * s.alpha;
-      });
-    };
-
-    const waves = [];
-    [[3.0, 0.5, 0.2, 6, 0.9], [3.35, -0.35, 0.6, 9, -0.7], [3.75, 0.15, -0.5, 4, 0.5]].forEach(([r, tx, tz, k, sp], i) => {
-      const n = 240, geo = s.g(new T.BufferGeometry());
-      geo.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3));
-      const line = new T.LineLoop(geo, s.m(lineMat(i === 1 ? C.teal : C.sky), 0.55));
-      const holder = new T.Group(); holder.rotation.set(Math.PI / 2 + tx, 0, tz); holder.add(line); globe.add(holder);
-      waves.push({ geo, n, r, k, sp });
-    });
-
-    const glyphs = [];
-    GLYPHS.slice(0, low ? 10 : 16).forEach((ch, i) => {
-      const pivot = new T.Group(); pivot.rotation.set(rand(-0.9, 0.9), rand(0, TAU), rand(-0.6, 0.6));
-      const sp = new T.Sprite(s.m(new T.SpriteMaterial({ map: s.t(glyphTex(ch)), color: i % 3 ? C.mist : C.teal, blending: ADD, depthWrite: false }), 0.9));
-      const r = rand(3.1, 4.4); sp.position.set(r, rand(-0.3, 0.3), 0); sp.scale.setScalar(rand(0.42, 0.62));
-      pivot.add(sp); globe.add(pivot); glyphs.push({ pivot, sp: rand(0.08, 0.22) * (i % 2 ? 1 : -1) });
-    });
-
-    const nodes = [];
-    for (let i = 0; i < (low ? 200 : 420); i++) {
-      const v = new T.Vector3().randomDirection ? new T.Vector3().randomDirection() : new T.Vector3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).normalize();
-      nodes.push(v.multiplyScalar(rand(2.8, 4.6)));
-    }
-    const nodePts = new T.Points(s.g(pointsGeo(nodes)), s.m(ptsMat(C.teal, 0.045), 0.7)); globe.add(nodePts);
+    const o1 = orbit(s, globe, { radius: 4.65, tilt: [0.5, 0, -0.26], texes: ["text", "audio", "image", "video", "lang", "check"].map(badgeTex), size: 0.95, speed: 0.12 });
+    const o2 = orbit(s, globe, { radius: 3.95, tilt: [-0.42, 0, 0.4], texes: SCRIPTS.slice(0, low ? 6 : 8).map(scriptTex), size: 0.62, speed: -0.07 });
 
     const stars = [];
     for (let i = 0; i < (low ? 700 : 1400); i++) stars.push(new T.Vector3(rand(-34, 34), rand(-20, 20), rand(-40, 14)));
     G.add(new T.Points(s.g(pointsGeo(stars)), s.m(ptsMat(C.sky, 0.06), 0.35)));
 
+    /* glowing arcs between real hub cities */
+    const hubPts = HUBS.map(([la, lo]) => ll2v(...onLand(la, lo), R * 1.02)), arcMats = [];
+    hubPts.forEach((p) => { const m = marker(s, 0.24); m.position.copy(p); spin.add(m); });
+    for (let i = 0; i < (low ? 6 : 10); i++) {
+      const a = hubPts[i % HUBS.length], b = hubPts[(i * 5 + 3) % HUBS.length], curve = arcCurve(a, b, 1.34);
+      const mat = s.m(arcMat(i % 2 ? C.blue : C.sky, C.teal, i / 10), 1); arcMats.push(mat);
+      spin.add(new T.Mesh(s.g(new T.TubeGeometry(curve, 64, 0.016, 6, false)), mat));
+    }
+
     s.update = (t, dt) => {
       portal.rotation.z += dt * 0.03; dashes.rotation.z -= dt * 0.05;
-      spin.rotation.y += dt * 0.07; nodePts.rotation.y -= dt * 0.03;
-      halo.material.opacity = (0.5 + Math.sin(t * 0.8) * 0.1) * s.alpha;
-      tintOcc(occ);
-      waves.forEach((w, wi) => {
-        const p = w.geo.attributes.position.array;
-        for (let i = 0; i < w.n; i++) {
-          const a = (i / w.n) * TAU, env = Math.pow(Math.sin(a * 0.5 + t * 0.2 * (wi + 1)), 2);
-          const rr = w.r + Math.sin(a * w.k * 4 + t * 3 * w.sp) * 0.12 * env + Math.sin(a * w.k + t) * 0.05;
-          p[i * 3] = Math.cos(a) * rr; p[i * 3 + 1] = Math.sin(a) * rr; p[i * 3 + 2] = 0;
-        }
-        w.geo.attributes.position.needsUpdate = true;
-      });
-      glyphs.forEach((g) => (g.pivot.rotation.y += dt * g.sp));
+      spin.rotation.y += dt * 0.07;
+      o1.ring.rotation.y += dt * o1.speed; o2.ring.rotation.y += dt * o2.speed;
+      halo.material.opacity = (0.2 + Math.sin(t * 0.8) * 0.04) * s.alpha;
+      tintOcc(occ); arcMats.forEach(themeArc);
     };
-    /* shader glow: fresnel atmosphere + glowing arcs between language nodes */
-    /* glowing arcs between real hub cities */
-    const hubPts = HUBS.map(([la, lo]) => ll2v(...onLand(la, lo), 2.42)), arcMats = [];
-    for (let i = 0; i < (low ? 6 : 10); i++) {
-      const a = hubPts[i % HUBS.length], b = hubPts[(i * 5 + 3) % HUBS.length], curve = arcCurve(a, b, 1.38);
-      const mat = s.m(arcMat(i % 2 ? C.blue : C.sky, C.teal, i / 10), 1); arcMats.push(mat);
-      spin.add(new T.Mesh(s.g(new T.TubeGeometry(curve, 64, 0.013, 6, false)), mat));
-      [a, b].forEach((p) => { const e = sprite(s, C.teal, 0.2, 0.9, dotTex()); e.position.copy(p); spin.add(e); });
-    }
-    const baseUpdate = s.update;
-    s.update = (t, dt) => { baseUpdate(t, dt); arcMats.forEach(themeArc); faceLabels(dt); };
   };
 
   /* 2 — LIGHT: what you find on the other side of the portal */
@@ -689,24 +662,27 @@
     };
   };
 
-  /* 5 — NETWORK: contributor globe with pulsing hubs and travelling arcs */
+  /* 5 — NETWORK: contributor globe — pulsing hubs, travelling data, and a quality + native-language orbit (icons only) */
   B.network = (s) => {
     const r = 2.6, { globe, spin, occ } = globeBase(s, r, true); s.group.add(globe); globe.rotation.set(0.35, 0, 0.2);
     const hubs = [[30, 31], [6, 3], [-1, 37], [51, 0], [52, 13], [40, -4], [-23, -46], [19, -99], [40, -74], [19, 73], [-6, 107], [35, 139], [37, 127], [24, 46], [41, 29], [14, 121], [-34, 18], [55, 37]].map(([a, b]) => onLand(a, b));
     const pulses = [], ringGeo = s.g(new T.RingGeometry(0.06, 0.085, 32));
     hubs.forEach(([la, lo], i) => {
-      const p = ll2v(la, lo, r * 1.01), dot = sprite(s, C.teal, 0.2, 1, dotTex()); dot.position.copy(p); spin.add(dot);
+      const p = ll2v(la, lo, r * 1.02), dot = marker(s, 0.22); dot.position.copy(p); spin.add(dot);
       const ring = new T.Mesh(ringGeo, s.m(basic(C.teal, { side: T.DoubleSide }), 0.8)); ring.position.copy(p); ring.lookAt(p.clone().multiplyScalar(2)); spin.add(ring);
       pulses.push({ ring, off: i * 0.37 });
     });
     const travellers = [];
     for (let i = 0; i < (low ? 8 : 14); i++) {
       const a = ll2v(...hubs[i % hubs.length], r), b = ll2v(...hubs[(i * 5 + 3) % hubs.length], r), curve = arcCurve(a, b, 1.32);
-      spin.add(new T.Line(s.g(pointsGeo(curve.getPoints(64))), s.m(lineMat(C.blue), 0.35)));
-      const sp = sprite(s, C.mist, 0.16, 1, dotTex()); spin.add(sp); travellers.push({ curve, sp, off: Math.random() });
+      const ln = lineMat(C.blue); ln.userData.lc = new T.Color(0x3d6ff0);
+      spin.add(new T.Line(s.g(pointsGeo(curve.getPoints(64))), s.m(ln, 0.45)));
+      const sp = sprite(s, C.mist, 0.14, 1, dotTex()); sp.material.userData.lc = new T.Color(0x0b84d9); spin.add(sp); travellers.push({ curve, sp, off: Math.random() });
     }
+    const o1 = orbit(s, globe, { radius: r * 1.5, tilt: [0.25, 0, 0.18], texes: ["person", "lang", "check"].map(badgeTex), size: 0.8, speed: 0.1 });
+    const o2 = orbit(s, globe, { radius: r * 1.34, tilt: [-0.5, 0, -0.35], texes: SCRIPTS.slice(0, low ? 5 : 7).map(scriptTex), size: 0.5, speed: -0.06 });
     s.update = (t, dt) => {
-      spin.rotation.y += dt * 0.06; tintOcc(occ);
+      spin.rotation.y += dt * 0.06; tintOcc(occ); o1.ring.rotation.y += dt * o1.speed; o2.ring.rotation.y += dt * o2.speed;
       pulses.forEach((p) => { const u = (t * 0.5 + p.off) % 1; p.ring.scale.setScalar(1 + u * 2.2); p.ring.material.opacity = (1 - u) * 0.8 * s.alpha; });
       travellers.forEach((o) => { const u = (t * 0.16 + o.off) % 1; o.sp.position.copy(o.curve.getPoint(u)); o.sp.material.opacity = Math.sin(u * Math.PI) * s.alpha; });
     };
@@ -879,7 +855,7 @@
     const pts = (window.CFG && Array.isArray(window.CFG.presence) ? window.CFG.presence : []).filter((p) => isFinite(p.lat) && isFinite(p.lon));
     const ringGeo = s.g(new T.RingGeometry(0.07, 0.095, 32)), pulses = [];
     pts.forEach((p, i) => {
-      const v = ll2v(...onLand(p.lat, p.lon), r * 1.01), dot = sprite(s, C.teal, 0.26, 1, dotTex()); dot.position.copy(v); spin.add(dot);
+      const v = ll2v(...onLand(p.lat, p.lon), r * 1.02), dot = marker(s, 0.26); dot.position.copy(v); spin.add(dot);
       const ring = new T.Mesh(ringGeo, s.m(basic(C.teal, { side: T.DoubleSide }), 0.8)); ring.position.copy(v); ring.lookAt(v.clone().multiplyScalar(2)); spin.add(ring); pulses.push({ ring, off: i * 0.3 });
     });
     if (pts.length) spin.rotation.y = -((pts[0].lon + 90) * Math.PI) / 180;
@@ -945,7 +921,7 @@
     const xs = (portrait ? 0.12 : 1) * dir; // dir = -1 mirrors every sideways drift for RTL
     camera.position.set(W.cam.x * xs + px, W.cam.y - py, W.cam.z);
     camera.lookAt(W.look.x * xs, W.look.y, W.look.z);
-    uTime.value = time;
+    uTime.value = time; uPx.value = renderer.domElement.height;
     // FPS sampling (after a warm-up, ignoring long frames from tab switches)
     warm += dt; if (warm > 3 && raw < 250 && !reduced) { fpsAcc += dt; fpsN++; if (fpsAcc >= 2) { const fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; if (fps < 40) degrade(); } }
 
