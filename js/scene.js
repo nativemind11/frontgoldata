@@ -290,7 +290,7 @@
     });
     return { ring, speed };
   }
-  const SCRIPTS = ["A", "ع", "中", "あ", "Ж", "ह", "한", "ת"];
+  const SCRIPTS = ["A", "ع", "中", "é", "ã", "あ", "ß", "ñ", "Ж", "ก", "Ω", "ह", "BM", "한", "ת"]; /* English, Arabic, Chinese, French, Portuguese, Japanese, German, Spanish, Russian, Thai, Greek, Hindi, Malay, Korean, Hebrew */
   const HUBS = [[51, 0], [40, -74], [35, 139], [-34, 18], [19, 73], [-23, -46], [30, 31], [1, 103], [-33, 151], [25, 55], [55, 37], [37, 127]];
   const ARC = { d0: new T.Color(C.sky), d1: new T.Color(C.blue), dh: new T.Color(C.teal), l0: new T.Color(0x2450d8), l1: new T.Color(0x3d7bff), lh: new T.Color(0x0b84d9) };
   function themeArc(m, i) {
@@ -321,7 +321,7 @@
     const { occ } = earth(s, R, spin, { spacing: 0.105 }); spin.rotation.y = (-(30 + 90) * Math.PI) / 180; /* open on Europe / Africa / Middle East */
 
     const o1 = orbit(s, globe, { radius: 4.65, tilt: [0.5, 0, -0.26], texes: ["text", "audio", "image", "video", "lang", "check"].map(badgeTex), size: 0.95, speed: 0.12 });
-    const o2 = orbit(s, globe, { radius: 3.95, tilt: [-0.42, 0, 0.4], texes: SCRIPTS.slice(0, low ? 6 : 8).map(scriptTex), size: 0.62, speed: -0.07 });
+    const o2 = orbit(s, globe, { radius: 3.95, tilt: [-0.42, 0, 0.4], texes: SCRIPTS.slice(0, low ? 8 : 15).map(scriptTex), size: 0.62, speed: -0.07 });
 
     const stars = [];
     for (let i = 0; i < (low ? 700 : 1400); i++) stars.push(new T.Vector3(rand(-34, 34), rand(-20, 20), rand(-40, 14)));
@@ -680,7 +680,7 @@
       const sp = sprite(s, C.mist, 0.14, 1, dotTex()); sp.material.userData.lc = new T.Color(0x0b84d9); spin.add(sp); travellers.push({ curve, sp, off: Math.random() });
     }
     const o1 = orbit(s, globe, { radius: r * 1.5, tilt: [0.25, 0, 0.18], texes: ["person", "lang", "check"].map(badgeTex), size: 0.8, speed: 0.1 });
-    const o2 = orbit(s, globe, { radius: r * 1.34, tilt: [-0.5, 0, -0.35], texes: SCRIPTS.slice(0, low ? 5 : 7).map(scriptTex), size: 0.5, speed: -0.06 });
+    const o2 = orbit(s, globe, { radius: r * 1.34, tilt: [-0.5, 0, -0.35], texes: SCRIPTS.slice(0, low ? 7 : 8).map(scriptTex), size: 0.5, speed: -0.06 });
     s.update = (t, dt) => {
       spin.rotation.y += dt * 0.06; tintOcc(occ); o1.ring.rotation.y += dt * o1.speed; o2.ring.rotation.y += dt * o2.speed;
       pulses.forEach((p) => { const u = (t * 0.5 + p.off) % 1; p.ring.scale.setScalar(1 + u * 2.2); p.ring.material.opacity = (1 - u) * 0.8 * s.alpha; });
