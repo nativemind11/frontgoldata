@@ -24,7 +24,7 @@
     if (!m.userData.t0) m.userData.t0 = { blend: m.blending, color: m.color ? m.color.clone() : null };
     const o = m.userData.t0; if (o.blend !== ADD) return; /* only the glow materials change */
     m.blending = LIGHT ? T.NormalBlending : o.blend;
-    if (m.color && o.color) { m.color.copy(o.color); if (LIGHT) lift(m.color); }
+    if (m.color && o.color) { m.color.copy(o.color); if (LIGHT) { if (m.userData.lc) m.color.copy(m.userData.lc); else lift(m.color); } }
     m.needsUpdate = true;
   }
   const TAU = Math.PI * 2;
@@ -88,6 +88,32 @@
       g.shadowColor = "rgba(160,200,255,.9)"; g.shadowBlur = 14; g.fillText(ch, 64, 68);
     });
   }
+  /* identity labels: country pills (native script + English) and data-modality chips */
+  function pillTex(main, sub) {
+    return canvasTex(512, 256, (g, w, h) => {
+      const ph = sub ? 176 : 112, y0 = (h - ph) / 2;
+      g.fillStyle = "rgba(255,255,255,.95)"; roundRect(g, 8, y0, w - 16, ph, 36); g.fill();
+      g.strokeStyle = "rgba(61,123,255,.55)"; g.lineWidth = 4; roundRect(g, 8, y0, w - 16, ph, 36); g.stroke();
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#0c1430";
+      g.font = '700 64px "Instrument Sans","Noto Sans","Segoe UI",system-ui,sans-serif'; g.fillText(main, w / 2, sub ? y0 + 62 : h / 2 + 3, w - 56);
+      if (sub) { g.fillStyle = "#4a5a85"; g.font = '600 40px "Instrument Sans","Noto Sans","Segoe UI",system-ui,sans-serif'; g.fillText(sub, w / 2, y0 + 132, w - 56); }
+    });
+  }
+  function chipTex(word, kind) {
+    return canvasTex(256, 128, (g, w, h) => {
+      g.fillStyle = "#0c1430"; roundRect(g, 6, 20, w - 12, 88, 44); g.fill();
+      g.strokeStyle = "rgba(84,200,255,.9)"; g.lineWidth = 3; roundRect(g, 6, 20, w - 12, 88, 44); g.stroke();
+      g.fillStyle = "#54c8ff"; g.strokeStyle = "#54c8ff"; g.lineWidth = 5; g.lineCap = "round";
+      const cx = 56, cy = 64;
+      if (kind === "text") { g.font = '700 38px "Instrument Sans","Noto Sans",system-ui,sans-serif'; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Aa", cx, cy + 2); }
+      if (kind === "audio") [-18, -9, 0, 9, 18].forEach((dx, i) => { const hh = [8, 18, 28, 14, 22][i]; g.beginPath(); g.moveTo(cx + dx, cy - hh / 2); g.lineTo(cx + dx, cy + hh / 2); g.stroke(); });
+      if (kind === "image") { g.lineWidth = 4; roundRect(g, cx - 22, cy - 17, 44, 34, 6); g.stroke(); g.beginPath(); g.moveTo(cx - 17, cy + 11); g.lineTo(cx - 5, cy - 2); g.lineTo(cx + 3, cy + 6); g.lineTo(cx + 10, cy - 1); g.lineTo(cx + 18, cy + 11); g.stroke(); g.beginPath(); g.arc(cx + 11, cy - 8, 3.5, 0, Math.PI * 2); g.fill(); }
+      if (kind === "video") { g.lineWidth = 4; roundRect(g, cx - 22, cy - 17, 44, 34, 8); g.stroke(); g.beginPath(); g.moveTo(cx - 6, cy - 9); g.lineTo(cx + 10, cy); g.lineTo(cx - 6, cy + 9); g.closePath(); g.fill(); }
+      g.fillStyle = "#eaf0ff"; g.textAlign = "left"; g.textBaseline = "middle"; g.font = '600 40px "Instrument Sans","Noto Sans","Segoe UI",system-ui,sans-serif'; g.fillText(word, 96, cy + 2);
+    });
+  }
+  const MARKETS = [["مصر", "Egypt", 26, 30], ["السعودية", "Saudi Arabia", 24, 45], ["Deutschland", "Germany", 51, 10], ["भारत", "India", 22, 79], ["中国", "China", 35, 105], ["日本", "Japan", 36, 138], ["Nigeria", "", 9, 8], ["Brasil", "Brazil", -10, -52], ["United States", "", 39, -98], ["México", "Mexico", 23, -102], ["Indonesia", "", -2, 115], ["South Africa", "", -29, 24], ["Россия", "Russia", 60, 90]];
+  const MODES = [["Text", "text"], ["Audio", "audio"], ["Image", "image"], ["Video", "video"]];
   const GLYPHS = ["A", "ع", "あ", "中", "Ж", "ह", "한", "ñ", "ß", "Ω", "ת", "ก", "ç", "ü", "Я", "語", "ک", "é"];
 
   /* ---------- geometry helpers ---------- */
@@ -150,14 +176,98 @@
     const sp = new T.Sprite(s.m(new T.SpriteMaterial({ map, color, blending, depthWrite: false }), base));
     sp.scale.set(scale, scale, 1); return sp;
   };
-  function occluder(s, r, tint = 0.16) {
-    const m = s.m(new T.MeshBasicMaterial({ color: C.ink, depthWrite: true }), 1);
-    const o = new T.Mesh(s.g(new T.SphereGeometry(r, 40, 28)), m); o.renderOrder = -1;
-    o.userData.follow = m; o.userData.tint = tint; return o;
+  /* ---------- EARTH: real continents (1° land mask), shaded body, soft atmosphere ---------- */
+  const LAND_B64 = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/+AAAD////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///8D///////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///Af///////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//wD///////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4Af///////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AA////////8AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///////8AAAAAAAAAAAAABgAAAAf+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////8AAAAAAAAAAAAP4AAAA///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////+AAAAAAAAAAAAfAAAAf///4AAAAAAAAAAAAAAAAAAAAAcAAAAA+AAAH/////+AAAAAAAAAAAA+AAAP//////+AAAAAAAAAAAAAAAAAAH+fgAA//4AAD/////8AAAAAAAAAAAB4AAP////////gAAAAAAAAAAAAAAAAAD//8AAf//AAD/////4AAAAAAAAAAADwAB/////////4f//AAAAAAAAD/gAAAAH//AAP//wAB/////wAAAAAAD+AAAAAAP//////////////AAAAAAAf/////gH/wAAB//4AB////+AAAAAAA//wAAAAAf/////////////////gwAD///////+AAAAP//+AA////4AAAAAAH///AP//////////////////////+AH/////////////wf/gAf///AAAAAAAP///4P///////////////////////wf/////////////4H/4Af//4AAAAAAAf///8P///////////////////////4/////////////4YP/4AP/8AA/8AAAA/8f+A///////////////////////AAH////////////wA//wAH/wAAf4AAAD/w/8H//////////////////////+AAA////////////gAA/gAD/gAABAAAAP/j/////////////////////////8AAH///////////+AAAAAAB/AAAAAAAA/+H/////////////////////////4AAH///////////8AA/gAAA+AAAAAAAB/+H/////////////////////////AAAH///////////4AA/wAAAMAAAAAAAB/+D//////////////////////7/4AAAB/+AB///////wAAf/gAAAAAAAAAAB//Af/////////////////////HwAAAAA/4AAP//////wAAf/wAAAAAAAAAYAe/A///////////////////8AAPgAAAAB/gAAD//////4AAf/4AAAAAAAAA8AA+A///////////////////wAAfgAAAAB8AAAB///////AA//8AAAAAAAAA8AE8H///////////////////gAA/gAAAADgAAAA///////+A//+AAAAAAAAAeAEAP//////////////////+AAA/AAAAAAAAAAAf///////x///gAAAAAAAHGAGAf//////////////////8AAA+AAAAAAAAAAAP///////x///wAAAAAAAPHA//////////////////////yAA8AAAAAAAAAAAH///////x///4AAAAAAAPfz//////////////////////6AA4AAAAAAAAAAAD///////////8AAAAAAAAPj//////////////////////6AAQAAAAAAAAAAAA///////////mAAAAAAAAYP//////////////////////6AAAAAAAAAAAAAAAP////////+APAAAAAAAAA///////////////////////yAAAAAAAAAAAAAAAH////////9gfAAAAAAAAH///////////////////////iAAAAAAAAAAAAAAAH/////////wfgAAAAAAAH///////////////////////iAAAAAAAAAAAAAAAP/////////wAAAAAAAAAD////////x//////////////AAAAAAAAAAAAAAAAP/////////+AAAAAAAAAB/////j//g/////////////+AAAAAAAAAAAAAAAAP/////////wAAAAAAAAAB//H/+Af/D/////////////8GAAAAAAAAAAAAAAAP////////wAAAAAAAAAD/+Bh/8AD+H/////////////4HgAAAAAAAAAAAAAAP////////wAAAAAAAAAH/4Awf8AB/D////////////+APAAAAAAAAAAAAAAAP////////gAAAAAAAAAH/wAcf8Ph/j////////////8AAAAAAAAAAAAAAAAAP///////8AAAAAAAAAAH/gAHeP///h////////////4AMAAAAAAAAAAAAAAAP///////4AAAAAAAAAAH/AACOH///g///////////x4AMAAAAAAAAAAAAAAAH///////4AAAAAAAAAAH+AACHH///g//////////8B4AMAAAAAAAAAAAAAAAD///////wAAAAAAAAAAH+AAAGH///g//////////8AYB4AAAAAAAAAAAAAAAD///////wAAAAAAAAAAA4P8AAA8//////////////gYD4AAAAAAAAAAAAAAAB///////wAAAAAAAAAAA5/+AAAA//////////////AYf4AAAAAAAAAAAAAAAA///////gAAAAAAAAAAA//+AAAA//////////////AB+AAAAAAAAAAAAAAAAAP//////AAAAAAAAAAAB//+AAAB//////////////AAAAAAAAAAAAAAAAAAAAH/////8AAAAAAAAAAAD///wAAB//////////////gDAAAAAAAAAAAAAAAAAAG/////4AAAAAAAAAAAH///+PwB//////////////wDAAAAAAAAAAAAAAAAAADf////4AAAAAAAAAAAP//////3//////////////wAAAAAAAAAAAAAAAAAAADP///w4AAAAAAAAAAAP/////////P///////////wAAAAAAAAAAAAAAAAAAABv//AAcAAAAAAAAAAAf/////////n///////////gAAAAAAAAAAAAAAAAAAAA3/+AAcAAAAAAAAAAB///////9//j///////////gAAAAAAAAAAAAAAAAAAAAz/+AAMAAAAAAAAAAD///////8//wH//////////AAAAAAAAAAAAAAAAAAAAAZ/+AAEAAAAAAAAAAH///////8f/4R/////////+AAAAAAAAAAAAAAAAAAAAAI/8AAAAAAAAAAAAAH///////+P/4wAf///////8QAAAAAAAAAAAAAAAAAAAAEf8AAAAAAAAAAAAAP///////+H//8AH///////wwAAAAAAAAAAAAAAAAAAAAAH8AA8AAAAAAAAAAP////////H///AH///////AgAAAAAAAAAAAAAAAAAAAAAH+AADgAAAAAAAAAf////////j//+ADf/8f//IAAAAAAAAAAAAAAAAAAAAAAAH+B4A4AAAAAAAAAf////////j//8AAf/4H/+AAAAAAAAAAAAAAAAAAAAAAAAH/B4ABwAAAAAAAAP////////h//4AAf/wH/8YAAAAAAAAAAAAAAAAAAAAAAAB/j4AD8AAAAAAAAP////////h//wAAf/AD/8QAQAAAAAAAAAAAAAAAAAAAAAAf/wAAAAAAAAAAAP////////w//gAAf+AB/+AAQAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAP////////4/+AAAf8ABv/AAQAAAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAf////////8f4AAAPwAAP/AAQAAAAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAf////////+fgAAAPwAAP/gAYAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAf/////////eAAAAHwAAP/gAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAP/////////gAAAAHwAAM/gAAAAAAAAAAAAAAAAAAAAAAAAAAHgBoAAAAAAAAH/////////gYAAAHwAAE/gAAAAAAAAAAAAAAAAAAAAAAAAAADgP/8AAAAAAAH//////////4AAADwAAEeAAAAAAAAAAAAAAAAAAAAAAAAAAAByP/+AAAAAAAD//////////wAAADgAAEEAABAAAAAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAB//////////wAAABIAAEAAADAAAAAAAAAAAAAAAAAAAAAAAAAHf//gAAAAAAA//////////gAAAAMAAEAAADAAAAAAAAAAAAAAAAAAAAAAAAAAf//wAAAAAAAf/////////gAAAAIAAEAAIBAAAAAAAAAAAAAAAAAAAAAAAAAAf///gAAAAAAH/B///////AAAAAAAACAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAf///4AAAAAAAAA3//////AAAAAAAAjAA+AAAAAAAAAAAAAAAAAAAAAAAAAAA////4AAAAAAAAAD/////+AAAAAAAA5AB8AAAAAAAAAAAAAAAAAAAAAAAAAAB////8AAAAAAAAAD/////8AAAAAAAAdgD8AAAAAAAAAAAAAAAAAAAAAAAAAAB////8AAAAAAAAAD/////wAAAAAAAAOAf8AAAAAAAAAAAAAAAAAAAAAAAAAAD////8AAAAAAAAAH/////gAAAAAAAAHAf84AAAAAAAAAAAAAAAAAAAAAAAAAD////+AAAAAAAAAH/////AAAAAAAAAHgP4wAAAAAAAAAAAAAAAAAAAAAAAAAD/////gAAAAAAAAH////+AAAAAAAAADwP4wBAAAAAAAAAAAAAAAAAAAAAAAAD/////4AAAAAAAAD////8AAAAAAAAAB4P44Az4AAAAAAAAAAAAAAAAAAAAAAD//////4AAAAAAAB////8AAAAAAAAAA8Dw4Af8AAAAAAAAAAAAAAAAAAAAAAH//////+AAAAAAAB////4AAAAAAAAAAcAAoAH/AAAAAAAAAAAAAAAAAAAAAAH///////gAAAAAAA////4AAAAAAAAAAMAAAAA/wAAAAAAAAAAAAAAAAAAAAAD///////gAAAAAAA////4AAAAAAAAAADgAAAA/4AAAAAAAAAAAAAAAAAAAAAB///////gAAAAAAAf///4AAAAAAAAAAB+AAAA/4AAAAAAAAAAAAAAAAAAAAAB///////gAAAAAAAf///8AAAAAAAAAAABAAAAf8AAAAAAAAAAAAAAAAAAAAAA///////AAAAAAAAf///8AAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAA///////AAAAAAAAf///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////+AAAAAAAAf///+AAAAAAAAAAAAAAAgCAAAAAAAAAAAAAAAAAAAAAAAf/////8AAAAAAAAf///+AAAAAAAAAAAAAAD4CAAAAAAAAAAAAAAAAAAAAAAAP/////4AAAAAAAAf///+AwAAAAAAAAAAAAD8GAAAAAAAAAAAAAAAAAAAAAAAP/////4AAAAAAAAf///+BwAAAAAAAAAAAAz8HAAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAA////8DwAAAAAAAAAAAD/+HgAAAAAAAAAAAAAAAAAAAAAAD/////4AAAAAAAA////4HwAAAAAAAAAAAH//HwAAAAAAAAAAAAAAAAAAAAAAA/////4AAAAAAAA////gPwAAAAAAAAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAP////4AAAAAAAA////APgAAAAAAAAAAAf///wAAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAf//+APgAAAAAAAAAAAf///4AAAAAAAAAAAAAAAAAAAAAAAP////wAAAAAAAAf//+APgAAAAAAAAAAD////8AAAAAAAAAAAAAAAAAAAAAAAP////gAAAAAAAAP//+AfAAAAAAAAAAAf////+AAAAAAAAAAAAAAAAAAAAAAAP////AAAAAAAAAP//+AfAAAAAAAAAAA//////AAAAAAAAAAAAAAAAAAAAAAAP///4AAAAAAAAAH//+APAAAAAAAAAAA//////gAAAAAAAAAAAAAAAAAAAAAAf///wAAAAAAAAAH//8AOAAAAAAAAAAA//////wAAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAH//4AAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf///AAAAAAAAAAH//4AAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf//+AAAAAAAAAAH//4AAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAAf//+AAAAAAAAAAD//4AAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAA///8AAAAAAAAAAB//wAAAAAAAAAAAAA//////4AAAAAAAAAAAAAAAAAAAAAA///4AAAAAAAAAAB//gAAAAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAAAAA///wAAAAAAAAAAA/+AAAAAAAAAAAAAAf/////4AAAAAAAAAAAAAAAAAAAAAA///wAAAAAAAAAAA/8AAAAAAAAAAAAAAf/Af//wAAAAAAAAAAAAAAAAAAAAAA///gAAAAAAAAAAA/4AAAAAAAAAAAAAAf8AG//gAAAAAAAAAAAAAAAAAAAAAA///AAAAAAAAAAAAYAAAAAAAAAAAAAAAPgAE//AAAAAAAAAAAAAAAAAAAAAAB//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//AAAAAAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/AAAAgAAAAAAAAAAAAAAAAAB//4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/AAAAYAAAAAAAAAAAAAAAAAB//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAYAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAD/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAADAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAHAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAH///////8AAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAf///////////+AAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAH///////////////gAAAAAAAAAAAAAAAAAAAAAAAAf4AAAAAAAAAAAAAAAB//////////////////wAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAf/////////////////////////gAAAAAAAAAAAAAAAAAAAAAP/+AAAAAAAH///////////////////////////wAAAAAAAAAAAAAAAAAAAAB///AAAAAAP////////////////////////////8AAAAAAAAAAAAAAAAAP//////gAAAAD/////////////////////////////+AAAAAAAAAAAAP///////////wAAAA///////////////////////////////AAAAAAAAAAA//////////////gAAP///////////////////////////////wAAAAAAAAB////////////////8D////////////////////////////////4AAAAAAAH/////////////////////////////////////////////////////wA////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////";
+  let LAND = null;
+  function landMask() {
+    if (LAND) return LAND;
+    const bin = atob(LAND_B64); LAND = new Uint8Array(360 * 180);
+    for (let i = 0; i < LAND.length; i++) LAND[i] = (bin.charCodeAt(i >> 3) >> (7 - (i & 7))) & 1;
+    return LAND;
   }
-
-  const BLUE = new T.Color(0x1b2c66);
-  function tintOcc(o) { o.userData.follow.color.setRGB(W.bg.r, W.bg.g, W.bg.b).lerp(BLUE, o.userData.tint); }
+  function isLand(lat, lon) {
+    const x = Math.min(359, Math.max(0, Math.floor(lon + 180))), y = Math.min(179, Math.max(0, Math.floor(90 - lat)));
+    return landMask()[y * 360 + x] === 1;
+  }
+  /* Markers for coastal cities sit a hair offshore at 1° resolution: snap them to the nearest land cell (max 3°) so they sit on the dots. */
+  function onLand(lat, lon) {
+    if (isLand(lat, lon)) return [lat, lon];
+    for (let d = 1; d <= 3; d++) {
+      let best = null, bd = 1e9;
+      for (let i = -d; i <= d; i++) for (let j = -d; j <= d; j++) {
+        if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue;
+        const la = lat + i, lo = lon + j;
+        if (isLand(la, lo) && i * i + j * j < bd) { bd = i * i + j * j; best = [Math.floor(la) + 0.5, Math.floor(lo) + 0.5]; }
+      }
+      if (best) return best;
+    }
+    return [lat, lon];
+  }
+  function shuffled(arr, seed) { /* fibonacci order is pole-to-pole: shuffle so thinning (drawRange) stays even all over the globe */
+    let a = seed >>> 0;
+    const rnd = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const x = arr[i]; arr[i] = arr[j]; arr[j] = x; }
+    return arr;
+  }
+  const PAL = {
+    body: { d: [0x1d3a7a, 0x070f2e, 0x2f7dff], l: [0xcddeff, 0x85a8f5, 0x4d75e6] }, /* lit, shadow, rim */
+    glow: { d: 0x54c8ff, l: 0x6f96f5 },
+    land: { d: 0x9ad8ff, l: 0x16349a },
+    sea:  { d: 0x3d7bff, l: 0xffffff },
+  };
+  const PC = {}; Object.keys(PAL).forEach((k) => { PC[k] = {}; ['d', 'l'].forEach((m) => { const v = PAL[k][m]; PC[k][m] = Array.isArray(v) ? v.map((h) => new T.Color(h)) : new T.Color(v); }); });
+  const VS_N = "varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }";
+  function bodyMat() {
+    return new T.ShaderMaterial({
+      uniforms: { uC0: { value: new T.Color() }, uC1: { value: new T.Color() }, uRim: { value: new T.Color() }, uOpacity: { value: 1 }, uL: { value: new T.Vector3(-0.45, 0.55, 0.7).normalize() } },
+      vertexShader: VS_N,
+      fragmentShader: "uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uRim; uniform float uOpacity; uniform vec3 uL; varying vec3 vN; varying vec3 vV; void main(){ float nl = clamp(dot(normalize(vN), uL), 0.0, 1.0); vec3 c = mix(uC1, uC0, smoothstep(0.0, 1.0, nl)); float f = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.6); c = mix(c, uRim, f * 0.75); gl_FragColor = vec4(c, uOpacity); }",
+      depthWrite: true, transparent: true,
+    });
+  }
+  function glowMat() { /* back-faced shell: soft halo that fades outward from the globe's edge */
+    return new T.ShaderMaterial({
+      uniforms: { uColor: { value: new T.Color() }, uOpacity: { value: 1 }, uPower: { value: 2.2 } },
+      vertexShader: VS_N,
+      fragmentShader: "uniform vec3 uColor; uniform float uOpacity; uniform float uPower; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(abs(dot(normalize(vN), normalize(vV))), uPower); gl_FragColor = vec4(uColor, clamp(f * 1.7, 0.0, 1.0) * uOpacity); }",
+      blending: ADD, side: T.BackSide, depthWrite: false, transparent: true,
+    });
+  }
+  function occluder(s, r) {
+    const m = s.m(bodyMat(), 1);
+    const o = new T.Mesh(s.g(new T.SphereGeometry(r, 56, 40)), m); o.renderOrder = -1;
+    const gm = s.m(glowMat(), 0.9), g = new T.Mesh(s.g(new T.SphereGeometry(r * 1.17, 48, 32)), gm); g.renderOrder = -2; o.add(g);
+    o.userData.follow = m; o.userData.glow = gm;
+    return o;
+  }
+  function tintOcc(o) {
+    const m = o.userData.follow, g = o.userData.glow, k = LIGHT ? "l" : "d", b = PC.body[k];
+    m.uniforms.uC0.value.copy(b[0]); m.uniforms.uC1.value.copy(b[1]); m.uniforms.uRim.value.copy(b[2]); m.uniforms.uOpacity.value = m.opacity;
+    if (g) { g.uniforms.uColor.value.copy(PC.glow[k]); g.uniforms.uOpacity.value = g.opacity * (LIGHT ? 0.55 : 1); }
+  }
+  /* Adds the whole planet to `spin`: dot-matrix continents on a shaded sphere + a soft halo. Returns { occ }. */
+  function earth(s, r, spin) {
+    const N = Math.max(2800, Math.round((low ? 7000 : 15000) * Math.pow(r / 2.4, 2))), spacing = Math.sqrt((4 * Math.PI * r * r) / N);
+    const land = [], sea = [];
+    fib(N, r).forEach((v) => {
+      const lat = 90 - (Math.acos(Math.max(-1, Math.min(1, v.y / r))) * 180) / Math.PI;
+      let lon = (Math.atan2(v.z, -v.x) * 180) / Math.PI - 180; if (lon < -180) lon += 360;
+      (isLand(lat, lon) ? land : sea).push(v);
+    });
+    const occ = occluder(s, r * 0.985); spin.add(occ);
+    const seaM = ptsMat(C.blue, spacing * 0.46); seaM.userData.lc = PC.sea.l;
+    const landM = ptsMat(C.sky, spacing * 0.8); landM.userData.lc = PC.land.l; landM.color.setHex(PAL.land.d);
+    spin.add(new T.Points(s.g(pointsGeo(shuffled(sea, 7))), s.m(seaM, 0.4)));
+    spin.add(new T.Points(s.g(pointsGeo(shuffled(land, 11))), s.m(landM, 0.95)));
+    return { occ };
+  }
+  const HUBS = [[51, 0], [40, -74], [35, 139], [-34, 18], [19, 73], [-23, -46], [30, 31], [1, 103], [-33, 151], [25, 55], [55, 37], [37, 127]];
+  const ARC = { d0: new T.Color(C.sky), d1: new T.Color(C.blue), dh: new T.Color(C.teal), l0: new T.Color(0x2450d8), l1: new T.Color(0x3d7bff), lh: new T.Color(0x0b84d9) };
+  function themeArc(m, i) {
+    if (!m.uniforms || !m.uniforms.uColor) return;
+    m.uniforms.uOpacity.value = m.opacity;
+    m.uniforms.uColor.value.copy(LIGHT ? (i % 2 ? ARC.l1 : ARC.l0) : (i % 2 ? ARC.d1 : ARC.d0)); m.uniforms.uHead.value.copy(LIGHT ? ARC.lh : ARC.dh);
+  }
   const B = {};
 
   /* 1 — PORTAL: data globe seen through a ring, glyphs + waveforms orbiting */
@@ -178,11 +288,32 @@
 
     const globe = new T.Group(); globe.position.z = -7; G.add(globe);
     const spin = new T.Group(); globe.add(spin); spin.rotation.z = 0.32;
-    const occ = occluder(s, 2.36); spin.add(occ);
-    spin.add(new T.Points(s.g(pointsGeo(fib(low ? 1500 : 2800, 2.4))), s.m(ptsMat(C.mist, 0.05), 0.9)));
-    spin.add(new T.LineSegments(s.g(latLong(2.42, 9, 8)), s.m(lineMat(C.blue), 0.28)));
-    const atm = sprite(s, C.teal, 8.4, 0.32); atm.position.z = -0.6; globe.add(atm);
-    const core = sprite(s, C.blue, 5.2, 0.4); globe.add(core);
+    const { occ } = earth(s, 2.4, spin); spin.rotation.y = (-(30 + 90) * Math.PI) / 180; /* open on Europe / Africa / Middle East */
+
+    /* what the site is about, spelled out on the globe: markets in their own script + the four data types */
+    const labels = [], tA = new T.Vector3(), tB = new T.Vector3(), tC = new T.Vector3();
+    MARKETS.slice(0, low ? 9 : 13).forEach(([main, sub, la, lo]) => {
+      const [a2, o2] = onLand(la, lo), a = ll2v(a2, o2, 2.4), b = ll2v(a2, o2, 2.4 * 1.16);
+      const dot = sprite(s, C.teal, 0.2, 0.95, dotTex()); dot.position.copy(a); spin.add(dot);
+      spin.add(new T.Line(s.g(pointsGeo([a, b])), s.m(lineMat(C.sky), 0.55)));
+      const tag = new T.Sprite(s.m(new T.SpriteMaterial({ map: s.t(pillTex(main, sub)), depthWrite: false }), 1)); tag.scale.set(1.5, 0.75, 1); tag.position.copy(b); spin.add(tag);
+      labels.push({ tag, dot });
+    });
+    const chipTilt = new T.Group(); chipTilt.rotation.set(0.55, 0, -0.28); globe.add(chipTilt);
+    const chipRing = new T.Group(); chipTilt.add(chipRing);
+    MODES.forEach(([word, kind], i) => {
+      const ch = new T.Sprite(s.m(new T.SpriteMaterial({ map: s.t(chipTex(word, kind)), depthWrite: false }), 1)); ch.scale.set(1.05, 0.52, 1);
+      const a = (i / MODES.length) * TAU; ch.position.set(Math.cos(a) * 3.7, 0, Math.sin(a) * 3.7); chipRing.add(ch);
+    });
+    const faceLabels = (dt) => {
+      chipRing.rotation.y += dt * 0.14;
+      globe.getWorldPosition(tB);
+      labels.forEach((o) => {
+        o.dot.getWorldPosition(tA); tC.copy(camera.position).sub(tA).normalize(); tA.sub(tB).normalize();
+        const k = Math.min(1, Math.max(0, (tA.dot(tC) - 0.14) / 0.4));
+        o.tag.material.opacity = k * s.alpha;
+      });
+    };
 
     const waves = [];
     [[3.0, 0.5, 0.2, 6, 0.9], [3.35, -0.35, 0.6, 9, -0.7], [3.75, 0.15, -0.5, 4, 0.5]].forEach(([r, tx, tz, k, sp], i) => {
@@ -229,16 +360,16 @@
       glyphs.forEach((g) => (g.pivot.rotation.y += dt * g.sp));
     };
     /* shader glow: fresnel atmosphere + glowing arcs between language nodes */
-    const atmo = new T.Mesh(s.g(new T.SphereGeometry(2.62, 48, 32)), s.m(fresnelMat(C.teal, 2.2), 0.9)); spin.add(atmo);
-    const nodesOnGlobe = fib(64, 2.42), arcMats = [];
-    for (let i = 0; i < (low ? 6 : 12); i++) {
-      const a = nodesOnGlobe[(i * 7) % 64], b = nodesOnGlobe[(i * 19 + 11) % 64], curve = arcCurve(a, b, 1.38);
-      const mat = s.m(arcMat(i % 2 ? C.blue : C.sky, C.teal, i / 12), 1); arcMats.push(mat);
-      spin.add(new T.Mesh(s.g(new T.TubeGeometry(curve, 64, 0.011, 6, false)), mat));
+    /* glowing arcs between real hub cities */
+    const hubPts = HUBS.map(([la, lo]) => ll2v(...onLand(la, lo), 2.42)), arcMats = [];
+    for (let i = 0; i < (low ? 6 : 10); i++) {
+      const a = hubPts[i % HUBS.length], b = hubPts[(i * 5 + 3) % HUBS.length], curve = arcCurve(a, b, 1.38);
+      const mat = s.m(arcMat(i % 2 ? C.blue : C.sky, C.teal, i / 10), 1); arcMats.push(mat);
+      spin.add(new T.Mesh(s.g(new T.TubeGeometry(curve, 64, 0.013, 6, false)), mat));
       [a, b].forEach((p) => { const e = sprite(s, C.teal, 0.2, 0.9, dotTex()); e.position.copy(p); spin.add(e); });
     }
     const baseUpdate = s.update;
-    s.update = (t, dt) => { baseUpdate(t, dt); arcMats.forEach(syncShader); syncShader(atmo.material); };
+    s.update = (t, dt) => { baseUpdate(t, dt); arcMats.forEach(themeArc); faceLabels(dt); };
   };
 
   /* 2 — LIGHT: what you find on the other side of the portal */
@@ -501,21 +632,9 @@
   };
 
   /* globe helper for loc + network */
-  function globeBase(s, r, landOnly) {
+  function globeBase(s, r) {
     const globe = new T.Group(), spin = new T.Group(); globe.add(spin);
-    const occ = occluder(s, r * 0.985); spin.add(occ);
-    const atm = sprite(s, C.teal, r * 3.3, 0.28); atm.position.z = -0.4; globe.add(atm);
-    if (landOnly) {
-      const land = [[50, -100, 22, 34], [-15, -60, 22, 15], [53, 15, 11, 22], [5, 20, 30, 20], [27, 45, 10, 14], [48, 90, 20, 48], [21, 78, 10, 8], [5, 110, 9, 16], [-25, 135, 11, 17], [72, -40, 7, 12], [36, 138, 6, 4], [64, 100, 10, 50]];
-      const isLand = (lat, lon) => land.some(([a, b, ra, rb]) => { let dl = lon - b; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; const v = ((lat - a) / ra) ** 2 + (dl / rb) ** 2; return v < 1 + Math.sin(lat * 0.4 + lon * 0.3) * 0.22; });
-      const lp = [], op = [];
-      fib(low ? 9000 : 18000, r).forEach((v) => { const lat = 90 - (Math.acos(v.y / r) * 180) / Math.PI, lon = ((Math.atan2(v.z, -v.x) * 180) / Math.PI) - 180; const L = lon < -180 ? lon + 360 : lon; (isLand(lat, L) ? lp : op).push(v); });
-      spin.add(new T.Points(s.g(pointsGeo(lp)), s.m(ptsMat(C.mist, 0.04), 0.9)));
-      spin.add(new T.Points(s.g(pointsGeo(op.filter((_, i) => i % 5 === 0))), s.m(ptsMat(C.blue, 0.03), 0.35)));
-    } else {
-      spin.add(new T.Points(s.g(pointsGeo(fib(low ? 700 : 1300, r))), s.m(ptsMat(C.mist, 0.04), 0.6)));
-      spin.add(new T.LineSegments(s.g(latLong(r * 1.005, 10, 10)), s.m(lineMat(C.blue), 0.3)));
-    }
+    const { occ } = earth(s, r, spin);
     return { globe, spin, occ };
   }
 
@@ -573,7 +692,7 @@
   /* 5 — NETWORK: contributor globe with pulsing hubs and travelling arcs */
   B.network = (s) => {
     const r = 2.6, { globe, spin, occ } = globeBase(s, r, true); s.group.add(globe); globe.rotation.set(0.35, 0, 0.2);
-    const hubs = [[30, 31], [6, 3], [-1, 37], [51, 0], [52, 13], [40, -4], [-23, -46], [19, -99], [40, -74], [19, 73], [-6, 107], [35, 139], [37, 127], [24, 46], [41, 29], [14, 121], [-34, 18], [55, 37]];
+    const hubs = [[30, 31], [6, 3], [-1, 37], [51, 0], [52, 13], [40, -4], [-23, -46], [19, -99], [40, -74], [19, 73], [-6, 107], [35, 139], [37, 127], [24, 46], [41, 29], [14, 121], [-34, 18], [55, 37]].map(([a, b]) => onLand(a, b));
     const pulses = [], ringGeo = s.g(new T.RingGeometry(0.06, 0.085, 32));
     hubs.forEach(([la, lo], i) => {
       const p = ll2v(la, lo, r * 1.01), dot = sprite(s, C.teal, 0.2, 1, dotTex()); dot.position.copy(p); spin.add(dot);
@@ -760,7 +879,7 @@
     const pts = (window.CFG && Array.isArray(window.CFG.presence) ? window.CFG.presence : []).filter((p) => isFinite(p.lat) && isFinite(p.lon));
     const ringGeo = s.g(new T.RingGeometry(0.07, 0.095, 32)), pulses = [];
     pts.forEach((p, i) => {
-      const v = ll2v(p.lat, p.lon, r * 1.01), dot = sprite(s, C.teal, 0.26, 1, dotTex()); dot.position.copy(v); spin.add(dot);
+      const v = ll2v(...onLand(p.lat, p.lon), r * 1.01), dot = sprite(s, C.teal, 0.26, 1, dotTex()); dot.position.copy(v); spin.add(dot);
       const ring = new T.Mesh(ringGeo, s.m(basic(C.teal, { side: T.DoubleSide }), 0.8)); ring.position.copy(v); ring.lookAt(v.clone().multiplyScalar(2)); spin.add(ring); pulses.push({ ring, off: i * 0.3 });
     });
     if (pts.length) spin.rotation.y = -((pts[0].lon + 90) * Math.PI) / 180;
