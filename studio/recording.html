@@ -19,8 +19,11 @@
 <meta name="twitter:title" content="التسجيل — Studio">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 <style>
   .rec-progress-track { height: 6px; background: var(--studio-surface-2); border-radius: 999px; overflow: hidden; margin: 14px 0 22px; }
@@ -78,7 +81,7 @@
     <div id="task-price-line" class="hidden" style="margin-bottom:12px;"></div>
 
     <div class="studio-card hidden" id="instructions-card" style="margin-bottom:16px; border-color:var(--studio-accent);">
-      <div class="studio-eyebrow">📋 تعليمات المهمة</div>
+      <div class="studio-eyebrow">📋 تعليمات التاسك</div>
       <p id="instructions-text" style="white-space:pre-wrap; line-height:1.9; margin:8px 0 16px;"></p>
       <button type="button" class="studio-btn studio-btn-primary studio-btn-block" id="instructions-ok">فهمت — ابدأ التسجيل</button>
     </div>
@@ -151,8 +154,8 @@
   <div id="expired-box" class="hidden studio-card text-center" style="border-color:var(--studio-danger);">
     <div style="font-size:2.6rem;">⛔</div>
     <h2 class="studio-title" id="expired-title">انتهت مهلة الإعادة</h2>
-    <p class="studio-subtitle" id="expired-text">مهلة الإعادة خلصت من غير ما التسجيلات المطلوبة تتسلّم، فالاسم اتسحب منك واتاح لحد تاني. تقدر تبدأ تسجيل جديد من قايمة المهام.</p>
-    <a href="tasks.html" class="studio-btn studio-btn-primary">قايمة المهام</a>
+    <p class="studio-subtitle" id="expired-text">مهلة الإعادة خلصت من غير ما التسجيلات المطلوبة تتسلّم، فالاسم اتسحب منك واتاح لحد تاني. تقدر تبدأ تسجيل جديد من قايمة التاسكات.</p>
+    <a href="tasks.html" class="studio-btn studio-btn-primary">قايمة التاسكات</a>
   </div>
 
   <div id="done-box" class="hidden studio-card text-center">
@@ -246,8 +249,8 @@
         if (!session.rework_deadline) {
           $("expired-title").textContent = "الجلسة اتسحبت";
           $("expired-text").textContent = session.idle_hours
-            ? `الجلسة فضلت من غير تسجيل أكتر من ${session.idle_hours} ساعة، فالاسم اتسحب منك واتاح لحد تاني. تقدر تبدأ تسجيل جديد من قايمة المهام.`
-            : "الجلسة فضلت من غير تسجيل أكتر من المدة المحددة للمهمة، فالاسم اتسحب منك واتاح لحد تاني. تقدر تبدأ تسجيل جديد من قايمة المهام.";
+            ? `الجلسة فضلت من غير تسجيل أكتر من ${session.idle_hours} ساعة، فالاسم اتسحب منك واتاح لحد تاني. تقدر تبدأ تسجيل جديد من قايمة التاسكات.`
+            : "الجلسة فضلت من غير تسجيل أكتر من المدة المحددة للتاسك، فالاسم اتسحب منك واتاح لحد تاني. تقدر تبدأ تسجيل جديد من قايمة التاسكات.";
         }
         $("expired-box").classList.remove("hidden");
         return;
@@ -358,7 +361,7 @@
     ["setup-card", "progress-track", "progress-text", "sentence-card"].forEach(id => $(id).classList.toggle("hidden", !open));
   }
   function setupInstructions() {
-    if (NMPrice.num(session.task_price) !== null) { $("task-price-line").innerHTML = "<span>سعر المهمة</span> " + NMPrice.badge(session.task_price); $("task-price-line").classList.remove("hidden"); }
+    if (NMPrice.num(session.task_price) !== null) { $("task-price-line").innerHTML = "<span>سعر التاسك</span> " + NMPrice.badge(session.task_price); $("task-price-line").classList.remove("hidden"); }
     const text = session.instructions && String(session.instructions).trim();
     if (!text || localStorage.getItem(ackKey())) { $("instructions-card").classList.add("hidden"); setGate(true); return; }
     $("instructions-text").textContent = text;
@@ -577,7 +580,7 @@
       mp3Ready = true;
     } catch (err) {
       console.error("MP3 encoder unavailable:", err);
-      showSetupError("المهمة دي محتاجة تسجيل MP3 ومشغّل التحويل مش متاح دلوقتي. جرّب تحدّث الصفحة، ولو المشكلة استمرت كلّم الليدر بتاعك.");
+      showSetupError("التاسك ده محتاج تسجيل MP3 ومشغّل التحويل مش متاح دلوقتي. جرّب تحدّث الصفحة، ولو المشكلة استمرت كلّم قائد الفريق بتاعك.");
       $("main-record-btn").disabled = true;
     }
   }

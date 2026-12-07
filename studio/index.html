@@ -19,44 +19,54 @@
 <meta name="twitter:title" content="Studio — استوديو التسجيل الصوتي">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 </head>
 <body class="studio">
 
 <header class="studio-header">
   <div class="studio-logo"><img class="studio-logo-mark" src="assets/favicon.svg" alt="" width="26" height="26"> <span>Questverse</span> <span class="sub">Studio</span></div>
-  <nav>
-    <a href="tasks.html">المهام</a>
-    <a href="login.html">تسجيل الدخول</a>
-    <a href="talent-login.html?mode=signup" class="studio-btn studio-btn-primary" style="padding:8px 18px;">حساب متسجّل جديد</a>
-  </nav>
 </header>
 
 <main class="studio-shell">
-  <div style="text-align:center; margin-bottom:32px;">
-    <div class="studio-eyebrow">استوديو التسجيل الصوتي</div>
-    <h1 class="studio-title" style="font-size:1.9rem;">سجّل، سلّم، خلاص.</h1>
-    <p class="studio-subtitle">منصة لتسجيل الجمل الصوتية لصالح مهام التدريب.</p>
-  </div>
-
-  <div class="studio-card" style="border-color:var(--studio-accent);">
-    <h3 style="margin-top:0;">🎤 متسجّل — عايز تسجّل صوت؟</h3>
-    <p class="studio-subtitle" style="margin-bottom:16px;">اعمل حساب بإيميلك، اختار مهمة، اختار كود الليدر بتاعك، وابدأ تسجّل.</p>
-    <a href="talent-login.html?mode=signup" class="studio-btn studio-btn-primary studio-btn-block">إنشاء حساب متسجّل</a>
-    <div class="studio-grid cols-2" style="margin-top:10px;">
-      <a href="talent-login.html" class="studio-btn studio-btn-secondary studio-btn-block">عندي حساب</a>
-      <a href="tasks.html" class="studio-btn studio-btn-secondary studio-btn-block">شوف المهام المتاحة</a>
+  <div class="studio-card text-center">
+    <p class="studio-subtitle" id="entry-status">جاري التحميل...</p>
+    <p class="studio-error" id="entry-error"></p>
+    <div id="entry-actions" class="hidden">
+      <button type="button" class="studio-btn studio-btn-primary" id="entry-retry">إعادة المحاولة</button>
+      <a class="studio-btn studio-btn-secondary" href="../workspace/index.html">فتح الـ Workspace</a>
     </div>
-  </div>
-
-  <div class="studio-card">
-    <h3 style="margin-top:0;">🔑 عندي حساب بالفعل</h3>
-    <p class="studio-subtitle" style="margin-bottom:16px;">حسابات الليدر والـ QA بيعملها الهيد ليدر. ادخل من هنا لو عندك حساب.</p>
-    <a href="login.html" class="studio-btn studio-btn-secondary studio-btn-block">تسجيل الدخول</a>
   </div>
 </main>
 
+<script>
+  // The Studio's front door: reads the Workspace session, asks the API for the Studio role and sends the person on.
+  document.getElementById("entry-retry").addEventListener("click", () => location.reload());
+  (async function () {
+    const next = QVStudio.studioNext(new URLSearchParams(location.search).get("next"));
+    if (!QVStudio.read()) { QVStudio.toSignIn(next || location.pathname); return; }
+    try {
+      const me = await QVStudio.me();
+      const home = QVStudio.HOME[me.role];
+      if (me.role === "talent" && !me.profileComplete) {
+        QVStudio.completeProfile(next || new URL(home, location.href).pathname);
+        return;
+      }
+      // follow `next` only when it is a page of this person's role (or open to all), never back to this page
+      const page = next ? next.split(/[?#]/)[0].split("/").pop() : "";
+      const ok = page && page !== "index.html" && (!QVStudio.NEEDS[page] || QVStudio.NEEDS[page] === me.role);
+      location.replace(ok ? next : home);
+    } catch (err) {
+      document.getElementById("entry-status").classList.add("hidden");
+      const box = document.getElementById("entry-error");
+      box.textContent = err.message; box.style.display = "block";
+      document.getElementById("entry-actions").classList.remove("hidden");
+    }
+  })();
+</script>
 </body>
 </html>

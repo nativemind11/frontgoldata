@@ -1,4 +1,100 @@
-# CHANGES — questverse-studio-front
+# Changes
+
+## 2026-12-08 — Section 13 item 6: go-live (frontend repo: one file added)
+- Nothing removed. 7 root files (`js/studio-i18n-core.js`, `js/studio-queue.js`, `js/studio-task-card.js`, `js/studio-workitem.js`, `js/wav-engine.js`, `js/wav-recorder.js`, `js/waveform.js`) are byte-identical to their `studio/js/` copy, but the OLD Studio pages still left at the root (`recording.html`, `tasks.html`, `feedback.html` ...) load them, so removing them alone would half-break those pages. The whole set of old root Studio files should go in ONE step the owner approves: the list and a ready command are in the backend repo, `docs/STALE-FILES.md`.
+- NEW `studio/robots.txt` (`Disallow: /`, same as `workspace/robots.txt`; only the Workspace had one). It only takes effect when the site sits at the root of its own domain.
+- Checked, no change needed: every HTML page in `workspace/` and `studio/` already has `noindex,nofollow`; the public pages do not link to `workspace/` or `studio/`; the old root Studio pages are noindex too.
+- `workspace/js/config.js` stays EMPTY on purpose; the values to fill are in the backend `DEPLOY-AR.md`.
+- RUN: scan of noindex and of links from the public pages. NOT RUN: no test, no browser, no GitHub Pages deploy.
+
+## 2026-12-08 — Section 13 item 4: final vocabulary (WRITTEN, NOT TESTED)
+Final names (owner): Task = تاسك / Task; Talent = عضو / Contributor; Head leader = مدير البرنامج / Program Manager; Leader = قائد فريق / Team Lead; QA = مراجع جودة / Quality Reviewer. Replaces the earlier Quest idea.
+- One script changed the Arabic source text AND the dictionary keys together in `studio/*.html`, `studio/js/*.js`, `studio/js/i18n/*.js`, `workspace/js/i18n/ar.js`, `workspace/js/shell.js` (Arabic nouns, Egyptian masculine agreement after "تاسك", QA phrases).
+- English values (`studio/js/i18n/en.js`, `workspace/js/i18n/en.js`) and the six-language role/task labels in `workspace/js/shell.js` use the final names. "Quest" is gone from the code.
+- Duplicate dictionary keys created by the merge were removed (first kept): en 4, de/fr/el/pt-PT 3 each.
+- UNTOUCHED: recording engine files, database/API technical names (`talent`, `head_leader`, `qa`), file names, ids, the public site, `studio/tests-optional`, `studio/tools`.
+- de, fr, el, pt-PT dictionary VALUES keep their old native words for talent / leader / head leader / QA (only the Arabic keys changed). Native review needed (see REVIEW.md).
+- RUN: the rename script only; a leftover-word scan (no old Arabic words remain in pages or dictionaries). NOT RUN: no test, no browser, no `node --check` on every file, no real Supabase or API.
+- Known risk: Arabic agreement after "تاسك" is rule-based; a few sentences may still need a human read (pronouns referring to the task).
+
+# CHANGES — questverse-frontend (public site + Studio + Workspace)
+
+## Item 3 of PROMPT section 13 (WRITTEN) — one app shell and one look (2026-12-08)
+
+### What changed
+- NEW `workspace/js/shell.js` + `workspace/css/shell.css`, used by both sides: side navigation (Workspace and Studio groups, per role), top bar with language list, theme toggle, user menu and sign out. Off-canvas under 960 px. Own labels in six languages.
+- Workspace: the old top bar is gone; light theme added; sign-in pages got the theme toggle.
+- Studio: the shell replaces its language buttons and theme button; the old page header keeps only back links and the code pill. Same tokens, fonts and component shapes as the Workspace. Page content layout is unchanged (item 10).
+- Dark is now the default on both. Language and theme are shared; a language picked in the Studio is also saved to the profile.
+- DELETED `studio/js/studio-theme.js` (also in `studio/DELETED.txt`).
+
+### Default I chose
+- Recording page: side navigation stays closed behind the menu button, and there is no sign out there (it would cut the login while a take is uploading).
+- `terms.html`, `privacy.html`, `404.html` and the redirect pages have no shell.
+- New shell labels already say Quest / Contributor / Admin; the rest of the Studio is renamed in item 4.
+
+### RUN
+- `node --check` on every JS file and inline script of `studio/` and `workspace/` (61): ok. CSS brace count balanced. Static check: no element id was removed from any Studio page; recording engine and upload queue files are byte-identical to before.
+
+### NOT RUN / NOT DONE
+- No test and NO BROWSER: the look, RTL, mobile widths, both themes and the menus were never seen.
+
+## Item 2 of PROMPT section 13 (WRITTEN) — the Studio uses the Workspace sign-in (2026-12-08)
+
+### What changed
+- NEW `studio/js/studio-session.js`: reads `qv.session`, renews it before requests and uploads, one forced renewal on a 401, page guard by Studio role (from `GET /api/studio/auth/me`, cached in `qv.studio.me`), sign-out for both parts. Dead or suspended login -> Workspace sign-in with `next`.
+- `studio-shared.js`, `studio-talent.js` use it; the old Studio login / sign-up code is gone.
+- `studio/index.html` is now the entry: asks the role, sends the person to his page (or `next`); a contributor with `profileComplete:false` goes to the Workspace complete-profile page.
+- `login.html`, `talent-login.html`, `forgot-password.html`, `reset-password.html` are redirects to the Workspace.
+- `studio/js/config.js` takes `apiBase` from `workspace/js/config.js` (one place). Every Studio page that loads it also loads that file.
+- Share links point to the Workspace sign-up; a leader's link carries his team code.
+- Admin dashboard: the "add leader" / "add QA" forms and the leader password button are replaced by a link to Workspace invitations (the API refused them already).
+- Workspace: `studioReady:true`; a contributor's name must be English letters (sign-up, complete profile, profile; same rule as the API); new text `signin.why.expired`, `f.nameLatinHint`, `err.nameLatin` (en, ar). 4 new Studio strings in en, de, fr, el, pt-PT.
+
+### Default I chose
+- `talent-setup.html` is NOT redirected (the prompt listed it): it is the page that starts a Quest (code / fake name, Quest password, Start). Only its sign-in guard and the "create a new account" button changed.
+- The recording page is never redirected by the background role check, so a take in progress is not lost.
+
+### RUN
+- `node --check` on every JS file and inline script of `studio/` and `workspace/` (61, tests-optional left out): ok.
+- Static checks: every name exported by `NMStudio` / `NMTalent` is defined; the five Studio dictionaries have 1573 keys each.
+
+### NOT RUN / NOT DONE
+- No test, no browser, no real Supabase or API. Nothing of the sign-in flow was executed.
+- Optional UI tests in `studio/tests-optional/` still expect the old login pages and `studio_token`; not changed.
+- Recording engine files untouched; `recording.html` only got the two new script tags.
+- Old Studio copies at the repo root are still there (section 11.3), and they no longer work against the new API.
+
+## Item 1 of PROMPT section 13 (DONE, delivery 2) — Arabic dictionary (2026-12-08)
+
+- `workspace/js/i18n/ar.js` written: 256 of 256 keys of `en.js` (formal Arabic UI wording; contributor = متعاون, admin = المدير, Quest = كويست where it already appears). Nothing else changed.
+- RUN: `node --check ar.js`; a node script compared `ar.js` with `en.js`: 0 missing, 0 extra, placeholders match. Nothing else.
+- NOT RUN: no test, no browser, no real Supabase. Backend unchanged, no migration, `DELETED.txt` empty.
+- Item 1 is now complete as written; the open points listed in delivery 1 (Supabase redirect URLs, "Secure password change", studioReady) still hold.
+
+## Item 1 of PROMPT section 13 (PARTIAL, delivery 1) — Workspace front (2026-12-08)
+
+**Status: pages, sign-in layer, look and English text are WRITTEN. The Arabic dictionary is NOT written yet (Arabic shows the English text).**
+
+### What changed
+- NEW folder `workspace/` (public site at the root and `studio/` NOT touched):
+  - Pages: `signin.html` (also receives the sign-up confirmation link), `signup.html` (contributor only, optional team code, `?team=CODE` pre-fills it, terms checkbox linking to `../studio/terms.html` and `privacy.html`), `reset-password.html` (ask for link, then new password), `accept-invite.html?token=` (preview, then name + password, then the API creates the account, then sign in), `complete-profile.html` (name; contributors also gender + age), `index.html` (home per role), `team.html` (admin: everyone with role / team / suspend-restore through the API; leader: his team read only), `invitations.html` (admin: invite leader or QA, list, resend, cancel), `announcements.html` (read by audience; admin posts and deletes), `profile.html` (details, language, mute optional emails, change password). `robots.txt` = `Disallow: /`; every page has `noindex,nofollow`.
+  - `js/config.js`: `supabaseUrl`, `supabaseKey` (publishable only), `apiBase`, `workspaceUrl`, `studioReady:false`, `studioPath` — all empty, to fill on deploy.
+  - `js/core.js`: no library; Supabase Auth over HTTPS (password sign-in, sign-up and reset with PKCE, refresh, sign-out), REST through RLS, the `team_code_valid` RPC, the Workspace API with the bearer token, page guard (signed in, not suspended, profile complete, allowed role), `next` limited to the same origin. Session in `localStorage` key `qv.session` (the Studio reads it in item 2).
+  - `js/i18n.js` + `js/i18n/en.js` (256 keys; 195 referenced directly, the rest built per role/status) + `js/i18n/ar.js` (EMPTY, filled in delivery 2). Switcher with six languages, RTL for Arabic, choice in `qv.lang` and mirrored to `studio_lang`; de, fr, el, pt-PT fall back to English (Phase 8).
+  - `js/ui.js` (top bar with role navigation, language switcher, sign out; auth card layout; messages; API error code -> text), `js/pages/*.js` one per page, `css/workspace.css` (Questverse tokens: ink, navy, mist, blue, teal; Syne, Instrument Sans, IBM Plex Sans Arabic, Noto Kufi Arabic; logo mark of the site).
+- Defaults I chose: the Studio link is hidden until item 2 (`studioReady:false`) because the old Studio login answers 410; only the admin assigns a team to a contributor who signed up without a code (the API has no leader endpoint for it); sign-up answers the same way whether the email existed or not (no account probing); a self-made account always becomes a contributor (decided by the database trigger).
+
+### RUN
+- `node --check` on every new JS file: ok.
+- A small node script checked that every text key used in the pages exists in `en.js`: 195 used, 0 missing. Nothing else.
+
+### NOT RUN / NOT DONE
+- No test written, none run (PROMPT 13 rule 1). No page opened in a browser, no screenshot, nothing run against real Supabase or the Workspace API.
+- `js/i18n/ar.js` is EMPTY: Arabic pages show the English text until it is written (next delivery of item 1).
+- Supabase settings needed on deploy: Site URL and Redirect URLs must include `<workspace>/signin.html` and `<workspace>/reset-password.html`; "Confirm email" ON; if "Secure password change" is ON, the profile password change will be refused (not handled).
+- Announcement emails, leader assigning a contributor, theme toggle and the full shell: later items.
+- Backend repo unchanged in this delivery. No migration. `DELETED.txt` empty.
 
 ## Phase 2 (PARTIAL, delivery 4) — translation 100% (2026-12-07)
 

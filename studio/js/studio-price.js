@@ -16,7 +16,7 @@
   }
   function badge(p) {
     var t = fmt(p);
-    return t ? '<span class="price-badge" dir="ltr" title="سعر المهمة">💵 ' + t + "</span>" : "";
+    return t ? '<span class="price-badge" dir="ltr" title="سعر التاسك">💵 ' + t + "</span>" : "";
   }
   function valid(s) {
     s = String(s == null ? "" : s).trim().replace(/^\$/, "").trim();
@@ -45,7 +45,7 @@
       "</div>" +
       (e.unpricedCount ? '<div class="studio-hint" style="margin-top:8px;"><span>تسليمات على تاسكات بدون سعر (مش محسوبة):</span> <b>' + e.unpricedCount + "</b></div>" : "") +
       (rows ? '<details style="margin-top:10px;"><summary style="cursor:pointer;">تفاصيل كل تاسك</summary>' +
-        '<div class="studio-table-wrap"><table class="studio-table"><thead><tr><th>المهمة</th><th>السعر</th><th>مؤكد</th><th>المبلغ</th><th>مستني</th><th>المبلغ</th></tr></thead><tbody>' + rows + "</tbody></table></div></details>" : "") +
+        '<div class="studio-table-wrap"><table class="studio-table"><thead><tr><th>التاسك</th><th>السعر</th><th>مؤكد</th><th>المبلغ</th><th>مستني</th><th>المبلغ</th></tr></thead><tbody>' + rows + "</tbody></table></div></details>" : "") +
       "</div>";
   }
   window.NMPrice = { num: num, fmt: fmt, badge: badge, valid: valid, earningsCard: earningsCard };

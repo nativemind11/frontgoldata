@@ -1,56 +1,32 @@
-// Studio — shared auth/API helpers. Completely separate token
-// storage from the main site's js/shared.js (different localStorage keys),
-// so being logged into the main site and the Studio are two independent
-// sessions, exactly as designed.
+// Studio — shared auth/API helpers for the admin, leader and QA pages.
+// The sign-in itself lives in js/studio-session.js (the Workspace session).
 (function () {
   const API_BASE_URL = window.STUDIO_CONFIG.apiBase;
+  const QVS = window.QVStudio;
 
-  function authToken() { return localStorage.getItem("studio_token"); }
-  function currentUser() {
-    const raw = localStorage.getItem("studio_user");
-    return raw ? JSON.parse(raw) : null;
-  }
-  function currentRole() { return localStorage.getItem("studio_role"); }
-
-  function saveSession(token, studioRole, user) {
-    localStorage.setItem("studio_token", token);
-    localStorage.setItem("studio_role", studioRole);
-    localStorage.setItem("studio_user", JSON.stringify(user));
-  }
-
-  function logout() {
-    localStorage.removeItem("studio_token");
-    localStorage.removeItem("studio_role");
-    localStorage.removeItem("studio_user");
-  }
+  const authToken = () => QVS.accessToken();
+  function currentUser() { const c = QVS.cached(); return c ? c.user : null; }
+  function currentRole() { const c = QVS.cached(); return c ? c.role : null; }
+  function logout() { QVS.signOut(); }
 
   // The server says "session_expired" only when the login itself is dead (expired / account gone). Then there is nothing to
-  // retry: clear it and send the person to the login page with a message, instead of printing a raw error in a card.
-  function sessionExpired(res, data) {
-    if (res.status === 401 && data && data.code === "session_expired") {
-      logout();
-      location.href = rel("login.html") + "?expired=1";
-      return true;
-    }
-    return false;
-  }
+  // retry: clear it and send the person to the Workspace sign-in, instead of printing a raw error in a card.
+  const sessionExpired = (res, data) => QVS.expired(res, data);
 
   // fetch() that turns a dead network into a readable message instead of the browser's "Failed to fetch"
   async function safeFetch(url, opts) {
-    try { return await fetch(url, opts); }
+    try { return await QVS.authFetch(url, opts); }
     catch (_) { throw new Error("تعذر الاتصال بالسيرفر. اتأكد من اتصالك بالنت وحاول تاني."); }
   }
 
   async function apiFetch(path, options = {}) {
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-    const token = authToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
     let res, data = null;
     // The server answers 503 "temporarily_unavailable" BEFORE it runs anything (its database was busy for a moment),
     // so repeating the request is always safe — even a POST. Try again quietly (twice) before showing "server busy".
     for (let attempt = 0; ; attempt++) {
       try {
-        res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+        res = await QVS.authFetch(`${API_BASE_URL}${path}`, { ...options, headers });
       } catch (err) {
         throw new Error("تعذر الاتصال بالسيرفر. اتأكد من اتصالك بالنت وحاول تاني.");
       }
@@ -69,29 +45,9 @@
     return data;
   }
 
-  async function login(email, password, studioRole) {
-    const data = await apiFetch("/api/studio/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password, studioRole }),
-    });
-    saveSession(data.token, data.studioRole, data.user);
-    return data;
-  }
-
-  async function refreshMe() {
-    const data = await apiFetch("/api/studio/auth/me");
-    localStorage.setItem("studio_user", JSON.stringify(data.user));
-    return data;
-  }
-
-  // Every dashboard page calls this first: bounces to login if there's no
-  // session, or if the session isn't for the role that page is meant for.
-  function requireStudioRole(expectedRole) {
-    const role = currentRole();
-    if (!authToken() || !role) { location.href = rel("login.html"); return null; }
-    if (expectedRole && role !== expectedRole) { location.href = rel("login.html"); return null; }
-    return currentUser();
-  }
+  // Every dashboard page calls this first: bounces to the Workspace sign-in if there's no
+  // session, or to the person's own Studio page if this one is meant for another role.
+  function requireStudioRole(expectedRole) { return QVS.guard(expectedRole); }
 
   // Same trick as the main site's shared.js: pages live at the site root, so a relative link works.
   function rel(path) { return path; }
@@ -105,10 +61,7 @@
     const form = new FormData();
     form.append("file", file);
     Object.entries(extraFields || {}).forEach(([k, v]) => form.append(k, v));
-    const headers = {};
-    const token = authToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-    const res = await safeFetch(`${API_BASE_URL}${path}`, { method: "POST", headers, body: form });
+    const res = await safeFetch(`${API_BASE_URL}${path}`, { method: "POST", body: form });
     let data = null;
     try { data = await res.json(); } catch (_) {}
     if (!res.ok) { sessionExpired(res, data); throw new Error((data && data.error) || "تعذر رفع الملف"); }
@@ -120,10 +73,7 @@
     const form = new FormData();
     fields.forEach(([name, file]) => form.append(name, file));
     Object.entries(extraFields || {}).forEach(([k, v]) => form.append(k, v));
-    const headers = {};
-    const token = authToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
-    const res = await safeFetch(`${API_BASE_URL}${path}`, { method: "POST", headers, body: form });
+    const res = await safeFetch(`${API_BASE_URL}${path}`, { method: "POST", body: form });
     let data = null;
     try { data = await res.json(); } catch (_) {}
     if (!res.ok) { sessionExpired(res, data); throw new Error((data && data.error) || "تعذر رفع الملفات"); }
@@ -195,9 +145,6 @@
     // v14: body = { deadlineAt } (optional); without a body it is exactly the old call
     return apiFetch(`/api/studio/headleader/tasks/${taskId}/publish`, body ? { method: "POST", body: JSON.stringify(body) } : { method: "POST" });
   }
-  function apiCreateQaReviewer(payload) {
-    return apiFetch("/api/studio/headleader/qa-reviewers", { method: "POST", body: JSON.stringify(payload) });
-  }
   function apiGetQaReviewers() {
     return apiFetch("/api/studio/headleader/qa-reviewers");
   }
@@ -235,15 +182,12 @@
   // A busy server / a dropped connection is retried automatically (up to 3 times, a little longer each time).
   // 401/403/404 are final answers — retrying would not change them.
   async function qaFetchSampleAudioUrl(sessionSampleId) {
-    const token = authToken();
     let lastErr = new Error("تعذر تحميل التسجيل الصوتي");
     for (let attempt = 0; attempt < 4; attempt++) {
       if (attempt) await new Promise((r) => setTimeout(r, 700 * attempt));
       let res;
       try {
-        res = await fetch(`${API_BASE_URL}/api/studio/qa/samples/${sessionSampleId}/audio`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
+        res = await QVS.authFetch(`${API_BASE_URL}/api/studio/qa/samples/${sessionSampleId}/audio`);
       } catch (_) { continue; }                       // network hiccup -> try again
       if (res.ok) {
         const blob = await res.blob();
@@ -283,7 +227,6 @@
   function apiRemoveTaskLeader(id, leaderId) { return apiFetch(`/api/studio/headleader/tasks/${encodeURIComponent(id)}/leaders/${encodeURIComponent(leaderId)}`, { method: "DELETE" }); }
   function apiUpdateSample(id, sampleId, sentenceName) { return apiFetch(`/api/studio/headleader/tasks/${encodeURIComponent(id)}/samples/${encodeURIComponent(sampleId)}`, J("PATCH", { sentenceName })); }
   function apiDeleteScript(id, scriptId) { return apiFetch(`/api/studio/headleader/tasks/${encodeURIComponent(id)}/scripts/${encodeURIComponent(scriptId)}`, { method: "DELETE" }); }
-  function apiCreateLeader(body) { return apiFetch("/api/studio/headleader/leaders", J("POST", body)); }
   function apiUpdateLeader(id, body) { return apiFetch(`/api/studio/headleader/leaders/${encodeURIComponent(id)}`, J("PATCH", body)); }
   function apiQaStats() { return apiFetch("/api/studio/headleader/qa-stats"); }
   function apiDriveStatus() { return apiFetch("/api/studio/drive/status"); }
@@ -299,8 +242,7 @@
   // Downloads need the Authorization header, which a plain <a href> can't
   // send — so fetch the file ourselves and save it from a blob: URL.
   async function downloadWithAuth(path, filename) {
-    const token = authToken();
-    const res = await safeFetch(`${API_BASE_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    const res = await safeFetch(`${API_BASE_URL}${path}`);
     if (!res.ok) {
       let msg = "تعذر تحميل الملف";
       try { msg = (await res.json()).error || msg; } catch (_) {}
@@ -359,14 +301,14 @@
   }
 
   window.NMStudio = {
-    authToken, currentUser, currentRole, login, logout,
-    apiFetch, refreshMe, requireStudioRole,
+    authToken, currentUser, currentRole, logout,
+    apiFetch, requireStudioRole,
     apiCreateTask, apiUploadScript, apiUploadScripts, apiAssignScripts, apiUploadCodes, apiUploadFakeNames, apiUploadSampleAudio, apiUploadBulkSampleAudio, apiPublishTask,
-    apiGetMyTasks, apiGetTaskDetail, apiGetLeaders, apiCreateQaReviewer, apiGetQaReviewers,
+    apiGetMyTasks, apiGetTaskDetail, apiGetLeaders, apiGetQaReviewers,
     apiGetPendingReviews, apiGetPendingBoxes, apiGetReviewDetail, apiApproveSession, apiRejectAllSession,
     apiSubmitReview, qaFetchSampleAudioUrl,
     apiFinalizeInfo, apiFinalizeRun, apiLeaderOverview, apiLeaderEarnings, apiDriveStatus, apiDriveConnectUrl,
-    apiGetTask, apiUpdateTask, apiDeleteTask, apiRemoveTaskLeader, apiUpdateSample, apiDeleteScript, apiUpdateQuotas, apiUpdateLeaderQuotas, apiAddTaskLeader, apiCreateLeader, apiUpdateLeader, apiQaStats,
+    apiGetTask, apiUpdateTask, apiDeleteTask, apiRemoveTaskLeader, apiUpdateSample, apiDeleteScript, apiUpdateQuotas, apiUpdateLeaderQuotas, apiAddTaskLeader, apiUpdateLeader, apiQaStats,
     apiGetPendingDelivery, apiGetDeliveredBatches, openBatchZip, apiGetStorage, apiMarkDownloaded, apiPurgeStorage, apiCollectGroup, downloadGroupSheet, downloadBatchSheet,
     apiFeedbackParse, apiFeedbackPreview, apiFeedbackApply, apiFeedbackItems, apiMyFeedback, timeLeft,
     apiAcceptanceParse, apiAcceptancePreview, apiAcceptanceApply, apiAcceptanceBoard, apiAcceptanceTask, apiAcceptanceDeleteFile, apiAcceptanceRemove,

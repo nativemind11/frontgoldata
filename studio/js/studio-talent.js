@@ -1,50 +1,23 @@
-// Studio — talent-side helpers. No auth token at all: a talent's
-// only identity is the opaque session_token returned when they start a
-// session, kept in localStorage AND in the URL so a bookmark/reload works.
+// Studio — talent-side helpers. The sign-in is the Workspace one (js/studio-session.js); a recording session is
+// additionally identified by the session_token returned when it starts, kept in localStorage AND in the URL
+// so a bookmark/reload works.
 (function () {
   const API_BASE_URL = window.STUDIO_CONFIG.apiBase;
+  const QVS = window.QVStudio;
 
-  // Separate token storage from js/studio-shared.js (leader/qa/head_leader)
-  // — a talent account is its own thing, never mixed up with those.
-  function authToken() { return localStorage.getItem("studio_talent_token"); }
-  function currentTalent() {
-    const raw = localStorage.getItem("studio_talent_user");
-    return raw ? JSON.parse(raw) : null;
-  }
-  function saveSession(token, user) {
-    localStorage.setItem("studio_talent_token", token);
-    localStorage.setItem("studio_talent_user", JSON.stringify(user));
-  }
-  function logout() {
-    localStorage.removeItem("studio_talent_token");
-    localStorage.removeItem("studio_talent_user");
-  }
-  function requireLogin(returnTo) {
-    if (!authToken()) {
-      location.href = `talent-login.html?return=${encodeURIComponent(returnTo || location.pathname + location.search)}`;
-      return null;
-    }
-    return currentTalent();
-  }
+  const authToken = () => QVS.accessToken();
+  function currentTalent() { const c = QVS.cached(); return c && c.role === "talent" ? c.user : null; }
+  function logout() { QVS.signOut(); }
+  function requireLogin() { return QVS.guard("talent"); }
 
-  // Same idea as js/studio-shared.js: a dead login goes back to the login page (and returns here after) instead of an error card.
-  // Only the server's explicit "session_expired" counts, so a wrong password at login is untouched.
-  function sessionExpired(res, data) {
-    if (res.status === 401 && data && data.code === "session_expired") {
-      logout();
-      location.href = `talent-login.html?expired=1&return=${encodeURIComponent(location.pathname.split("/").pop() + location.search)}`;
-      return true;
-    }
-    return false;
-  }
+  // Same idea as js/studio-shared.js: a dead login goes to the Workspace sign-in (and returns here after).
+  const sessionExpired = (res, data) => QVS.expired(res, data);
 
   async function apiFetch(path, options = {}) {
     const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
-    const token = authToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
     let res;
     try {
-      res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+      res = await QVS.authFetch(`${API_BASE_URL}${path}`, { ...options, headers });
     } catch (err) {
       throw new Error("تعذر الاتصال بالسيرفر. اتأكد من اتصالك بالنت وحاول تاني.");
     }
@@ -64,12 +37,9 @@
     const form = new FormData();
     form.append("file", file);
     Object.entries(extraFields || {}).forEach(([k, v]) => form.append(k, v));
-    const headers = {};
-    const token = authToken();
-    if (token) headers["Authorization"] = `Bearer ${token}`;
     let res;
     try {
-      res = await fetch(`${API_BASE_URL}${path}`, { method: "POST", headers, body: form });
+      res = await QVS.authFetch(`${API_BASE_URL}${path}`, { method: "POST", body: form });
     } catch (_) {
       // no status on purpose: the upload queue treats this as a retryable network failure
       throw new Error("تعذر الاتصال بالسيرفر. اتأكد من اتصالك بالنت.");
@@ -86,31 +56,8 @@
     return data;
   }
 
-  // v8: the account carries the real data (English name, gender, age). The age bracket is worked out by the server.
-  async function signup(name, email, password, gender, age) {
-    const data = await apiFetch("/api/studio/auth/talent/signup", {
-      method: "POST",
-      body: JSON.stringify({ name, email, password, gender, age }),
-    });
-    saveSession(data.token, data.user);
-    return data;
-  }
-
-  async function login(email, password) {
-    const data = await apiFetch("/api/studio/auth/login", {
-      method: "POST",
-      body: JSON.stringify({ email, password, studioRole: "talent" }),
-    });
-    saveSession(data.token, data.user);
-    return data;
-  }
-
-  // The live account row (gender / age / age bracket live here since v8); the copy kept in the browser is refreshed too.
-  async function getMe() {
-    const data = await apiFetch("/api/studio/auth/me");
-    if (data && data.user && authToken()) localStorage.setItem("studio_talent_user", JSON.stringify(data.user));
-    return data.user;
-  }
+  // The live account row (gender / age / age bracket live here since v8); the browser's copy is refreshed too.
+  async function getMe() { return (await QVS.me()).user; }
 
   function getMySessions() { return apiFetch("/api/studio/talent/me/sessions"); }
   function getMyEarnings() { return apiFetch("/api/studio/talent/me/earnings"); }
@@ -169,7 +116,7 @@
     getTasks, getTaskDetail, getAvailableFakeNames, unlockTask, getUnlock, setUnlock,
     createSession, getSession, uploadSampleAudio, submitSession,
     saveSessionToken, loadSessionToken,
-    authToken, currentTalent, saveSession, logout, requireLogin,
-    signup, login, getMe, getMySessions, getMyFeedback, getMyEarnings, timeLeft,
+    authToken, currentTalent, logout, requireLogin,
+    getMe, getMySessions, getMyFeedback, getMyEarnings, timeLeft,
   };
 })();

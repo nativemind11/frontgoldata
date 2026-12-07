@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>لوحة الهيد ليدر — Studio</title>
+<title>لوحة مدير البرنامج — Studio</title>
 <meta name="description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <meta name="theme-color" content="#EAF0FF">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -13,14 +13,17 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Questverse Studio">
 <meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="لوحة الهيد ليدر — Studio">
+<meta property="og:title" content="لوحة مدير البرنامج — Studio">
 <meta property="og:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="لوحة الهيد ليدر — Studio">
+<meta name="twitter:title" content="لوحة مدير البرنامج — Studio">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 </head>
 <body class="studio">
@@ -36,14 +39,14 @@
 <main class="studio-shell wide">
   <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:12px;">
     <div>
-      <div class="studio-eyebrow">لوحة الهيد ليدر</div>
-      <h1 class="studio-title" style="margin:0;">كل المهام المنشورة</h1>
+      <div class="studio-eyebrow">لوحة مدير البرنامج</div>
+      <h1 class="studio-title" style="margin:0;">كل التاسكات المنشورة</h1>
     </div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
       <a href="delivery.html" class="studio-btn studio-btn-secondary">📦 التسليم للشركة</a>
       <a href="feedback.html" class="studio-btn studio-btn-secondary">📝 فيدباك الشركة</a>
       <a href="acceptance.html" class="studio-btn studio-btn-secondary">🏆 القبول من الشركة</a>
-      <a href="publish-task.html" class="studio-btn studio-btn-primary">+ نشر مهمة جديدة</a>
+      <a href="publish-task.html" class="studio-btn studio-btn-primary">+ نشر تاسك جديد</a>
     </div>
   </div>
 
@@ -68,41 +71,16 @@
   </div>
 
   <div class="studio-card" style="margin-top:18px;">
-    <h3 style="margin-top:0;">الليدرز</h3>
-    <p class="studio-hint" style="margin-top:-6px;">الليدر بتعمله إنت بس. محدش يقدر يعمل حساب ليدر بنفسه.</p>
-    <div class="studio-grid cols-3">
-      <div class="studio-field" style="margin:0;"><label for="ld-name">الاسم</label><input type="text" id="ld-name"></div>
-      <div class="studio-field" style="margin:0;"><label for="ld-email">الإيميل</label><input type="email" id="ld-email"></div>
-      <div class="studio-field" style="margin:0;"><label for="ld-password">كلمة المرور</label><input type="password" id="ld-password" minlength="6"></div>
-    </div>
-    <p class="studio-error" id="ld-create-error"></p>
-    <p class="studio-success" id="ld-create-success"></p>
-    <button class="studio-btn studio-btn-primary" id="ld-create-btn" style="margin-top:10px;">+ إضافة ليدر</button>
+    <h3 style="margin-top:0;">قادة الفرق</h3>
+    <p class="studio-hint" style="margin-top:-6px;">دعوة قادة الفرق ومراجعي الجودة بقت من صفحة الدعوات في الـ Workspace.</p>
+    <a class="studio-btn studio-btn-primary" href="../workspace/invitations.html">فتح صفحة الدعوات</a>
     <div id="leaders-list" style="margin-top:18px;"></div>
   </div>
 
   <div class="studio-card" style="margin-top:18px;">
-    <h3 style="margin-top:0;">مراجعي QA</h3>
-    <p class="studio-subtitle">اعمل حساب لأي حد عايزه يراجع التسليمات. مفيش تسجيل عام لحسابات الـ QA — إنت اللي بتعملهم.</p>
-
-    <div class="studio-grid cols-3" style="align-items:end;">
-      <div class="studio-field">
-        <label for="qa-name">الاسم</label>
-        <input type="text" id="qa-name">
-      </div>
-      <div class="studio-field">
-        <label for="qa-email">الإيميل</label>
-        <input type="email" id="qa-email">
-      </div>
-      <div class="studio-field">
-        <label for="qa-password">كلمة المرور</label>
-        <input type="password" id="qa-password" minlength="6">
-      </div>
-    </div>
-    <p class="studio-error" id="qa-create-error"></p>
-    <p class="studio-success" id="qa-create-success"></p>
-    <button class="studio-btn studio-btn-primary" id="qa-create-btn">+ إضافة مراجع QA</button>
-
+    <h3 style="margin-top:0;">مراجعي الجودة</h3>
+    <p class="studio-subtitle">دعوة قادة الفرق ومراجعي الجودة بقت من صفحة الدعوات في الـ Workspace.</p>
+    <a class="studio-btn studio-btn-primary" href="../workspace/invitations.html">فتح صفحة الدعوات</a>
     <div id="qa-reviewers-list" style="margin-top:18px;"></div>
   </div>
 </main>
@@ -128,13 +106,13 @@
     try {
       const tasks = await NMStudio.apiGetMyTasks();
       if (!tasks.length) {
-        wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>لسه مفيش مهام منشورة. دوس "نشر مهمة جديدة" عشان تبدأ.</p></div>`;
+        wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>لسه مفيش تاسكات منشورة. دوس "نشر تاسك جديد" عشان تبدأ.</p></div>`;
         return;
       }
       wrap.innerHTML = `
         <div class="studio-table-wrap">
           <table class="studio-table">
-            <thead><tr><th>المهمة</th><th>السعر</th><th>الحالة</th><th>الجمل</th><th>الليدرز</th><th>تسليمات</th><th>المطلوب</th><th>مراجعو QA</th><th>ذكور معتمدة</th><th>إناث معتمدة</th><th>المساحة</th><th>إجراءات</th></tr></thead>
+            <thead><tr><th>التاسك</th><th>السعر</th><th>الحالة</th><th>الجمل</th><th>قادة الفرق</th><th>تسليمات</th><th>المطلوب</th><th>مراجعو الجودة</th><th>ذكور معتمدة</th><th>إناث معتمدة</th><th>المساحة</th><th>إجراءات</th></tr></thead>
             <tbody>
               ${tasks.map(t => `
                 <tr>
@@ -171,7 +149,7 @@
       <span dir="ltr" class="${s.full ? "studio-error" : ""}" style="${s.full ? "display:inline; background:none; border:none; padding:0;" : ""}">${s.used} / ${s.max}</span></div>`).join("");
   }
   function qaCell(t) {
-    if (t.skip_qa === true) return `<span class="studio-pill status-approved" title="التسليمات بتروح لصفحة التسليم على طول">⏭️ بدون QA</span>`;   // v13
+    if (t.skip_qa === true) return `<span class="studio-pill status-approved" title="التسليمات بتروح لصفحة التسليم على طول">⏭️ بدون مراجعة الجودة</span>`;   // v13
     const list = t.qa_summary || [];
     return list.length ? list.map(q => `<div>${escapeHtml(q.name)} <span dir="ltr" class="studio-hint">(${q.n})</span></div>`).join("") : `<span class="studio-hint">—</span>`;
   }
@@ -215,10 +193,10 @@
     if (b) openDelete(b.dataset.delete, b.dataset.title);
   });
   function openDelete(taskId, title) {
-    showFinalize(`<h3 style="margin-top:0;">🗑️ حذف المهمة نهائيًا</h3>
+    showFinalize(`<h3 style="margin-top:0;">🗑️ حذف التاسك نهائيًا</h3>
       <p class="studio-subtitle" style="margin-top:-6px;"><strong>${escapeHtml(title)}</strong></p>
-      <p class="studio-error" style="display:block;">الحذف مفيهوش رجوع. هيتمسح كل حاجة عن المهمة دي: الجمل والسكريبتات، تسجيلات المتسجّلين، مراجعات الـ QA، الفيدباك، وسجل التسليم، وكمان ملفاتها من جوجل درايف.</p>
-      <div class="studio-field"><label for="del-confirm">اكتب اسم المهمة بالظبط عشان تأكّد</label><input type="text" id="del-confirm" autocomplete="off"></div>
+      <p class="studio-error" style="display:block;">الحذف مفيهوش رجوع. هيتمسح كل حاجة عن التاسك ده: الجمل والسكريبتات، تسجيلات الأعضاء، مراجعات الجودة، الفيدباك، وسجل التسليم، وكمان ملفاتها من جوجل درايف.</p>
+      <div class="studio-field"><label for="del-confirm">اكتب اسم التاسك بالظبط عشان تأكّد</label><input type="text" id="del-confirm" autocomplete="off"></div>
       <p class="studio-error" id="del-error"></p>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <button class="studio-btn studio-btn-danger" id="del-go" disabled>احذف نهائيًا</button>
@@ -231,7 +209,7 @@
       go.disabled = true; go.textContent = "جاري الحذف...";
       try {
         const r = await NMStudio.apiDeleteTask(taskId, input.value);
-        showFinalize(`<h3 style="margin-top:0;">✅ اتحذفت المهمة</h3>
+        showFinalize(`<h3 style="margin-top:0;">✅ اتحذفت التاسك</h3>
           ${r.storageWarning ? `<p class="studio-error" style="display:block;">${escapeHtml(r.storageWarning)}</p>` : ""}
           <button class="studio-btn studio-btn-primary studio-btn-block" id="del-close">تمام</button>`);
         document.getElementById("del-close").onclick = closeFinalize;
@@ -245,31 +223,31 @@
   }
 
   async function openFinalize(taskId, title) {
-    showFinalize(`<h3 style="margin-top:0;">🧹 إنهاء المهمة نهائيًا</h3><p class="studio-hint">جاري الفحص...</p>`);
+    showFinalize(`<h3 style="margin-top:0;">🧹 إنهاء التاسك نهائيًا</h3><p class="studio-hint">جاري الفحص...</p>`);
     try {
       const info = await NMStudio.apiFinalizeInfo(taskId);
-      const header = `<h3 style="margin-top:0;">🧹 إنهاء المهمة نهائيًا</h3><p class="studio-subtitle" style="margin-top:-6px;"><strong>${escapeHtml(title)}</strong></p>`;
+      const header = `<h3 style="margin-top:0;">🧹 إنهاء التاسك نهائيًا</h3><p class="studio-subtitle" style="margin-top:-6px;"><strong>${escapeHtml(title)}</strong></p>`;
       if (info.alreadyCleared) {
-        showFinalize(header + `<p>المهمة دي اتفضّت قبل كده.</p><button class="studio-btn studio-btn-secondary studio-btn-block" id="fin-close">إغلاق</button>`);
+        showFinalize(header + `<p>التاسك ده اتفضّ قبل كده.</p><button class="studio-btn studio-btn-secondary studio-btn-block" id="fin-close">إغلاق</button>`);
         document.getElementById("fin-close").onclick = closeFinalize;
         return;
       }
       if (info.blockers.length) {
         showFinalize(header +
-          `<p>المهمة لسه مش جاهزة، لازم الأول:</p>
+          `<p>التاسك لسه مش جاهز، لازم الأول:</p>
            <ul style="padding-inline-start:20px; line-height:1.9;">${info.blockers.map(b => `<li class="studio-error" style="display:list-item; background:none; border:none; padding:0;">${escapeHtml(b.message)}</li>`).join("")}</ul>
            <button class="studio-btn studio-btn-secondary studio-btn-block" id="fin-close">إغلاق</button>`);
         document.getElementById("fin-close").onclick = closeFinalize;
         return;
       }
       showFinalize(header +
-        `<p>هيتمسح كل ملفات الصوت والـ ZIP بتاعة المهمة دي من التخزين نهائيًا، والمساحة هترجع فاضية.</p>
+        `<p>هيتمسح كل ملفات الصوت والـ ZIP بتاعة التاسك ده من التخزين نهائيًا، والمساحة هترجع فاضية.</p>
          <p class="studio-hint">اللي هيفضل: أسماء الجمل والأرقام والحالات وملفات الإكسل. اللي هيتمسح: التسجيلات نفسها.</p>
          ${info.warnings.map(w => `<p class="studio-hint" style="color:var(--studio-warn);">⚠️ ${escapeHtml(w.message)}</p>`).join("")}
          <p style="color:var(--studio-danger); font-weight:700;">ده نهائي ومفيش رجوع منه.</p>
          <label style="display:flex; gap:10px; align-items:flex-start; margin:14px 0; cursor:pointer;">
            <input type="checkbox" id="fin-ok" style="margin-top:4px;">
-           <span>أنا شايف إن المهمة خلصت تمامًا (الفيدباك خلص، والملفات اتحمّلت عندي).</span>
+           <span>أنا شايف إن التاسك خلص تمامًا (الفيدباك خلص، والملفات اتحمّلت عندي).</span>
          </label>
          <p class="studio-error" id="fin-error"></p>
          <div style="display:flex; gap:10px;">
@@ -281,7 +259,7 @@
       document.getElementById("fin-cancel").onclick = closeFinalize;
       go.onclick = () => runFinalize(taskId, title);
     } catch (err) {
-      showFinalize(`<h3 style="margin-top:0;">🧹 إنهاء المهمة نهائيًا</h3><p class="studio-error" style="display:block;">${escapeHtml(err.message)}</p><button class="studio-btn studio-btn-secondary studio-btn-block" id="fin-close">إغلاق</button>`);
+      showFinalize(`<h3 style="margin-top:0;">🧹 إنهاء التاسك نهائيًا</h3><p class="studio-error" style="display:block;">${escapeHtml(err.message)}</p><button class="studio-btn studio-btn-secondary studio-btn-block" id="fin-close">إغلاق</button>`);
       document.getElementById("fin-close").onclick = closeFinalize;
     }
   }
@@ -294,7 +272,7 @@
         const r = await NMStudio.apiFinalizeRun(taskId);
         freed += Number(r.freedBytes) || 0;
         if (r.done) {
-          showFinalize(`<h3 style="margin-top:0;">✅ المهمة اتفضّت</h3>
+          showFinalize(`<h3 style="margin-top:0;">✅ التاسك اتفضّ</h3>
             <p>اتمسحت كل ملفات ${escapeHtml(title)} من التخزين.</p>
             ${freed > 0 ? `<p class="studio-hint">المساحة اللي اتفضّت: ${fmtBytes(freed)}</p>` : ""}
             <button class="studio-btn studio-btn-primary studio-btn-block" id="fin-close">تمام</button>`);
@@ -390,14 +368,14 @@
   }
   loadQaReviewers();
 
-  // ---- leaders (created by the head leader only) ----
+  // ---- leaders (invited from the Workspace) ----
   async function loadLeaders() {
     const wrap = document.getElementById("leaders-list");
     try {
       const leaders = await NMStudio.apiGetLeaders();
       wrap.innerHTML = leaders.length
         ? `<div class="studio-table-wrap"><table class="studio-table">
-            <thead><tr><th>الكود</th><th>الاسم</th><th>الإيميل</th><th>الفريق</th><th>التسليمات</th><th>المهام</th><th>الحالة</th><th></th></tr></thead>
+            <thead><tr><th>الكود</th><th>الاسم</th><th>الإيميل</th><th>الفريق</th><th>التسليمات</th><th>التاسكات</th><th>الحالة</th><th></th></tr></thead>
             <tbody>${leaders.map(l => `<tr>
               <td><span class="studio-code">${escapeHtml(l.leader_code)}</span></td>
               <td>${escapeHtml(l.name)}</td>
@@ -406,72 +384,18 @@
               <td><span class="studio-pill ${l.is_active ? "status-approved" : "status-rejected"}">${l.is_active ? "شغّال" : "متوقف"}</span></td>
               <td style="white-space:nowrap;">
                 <button type="button" class="studio-btn studio-btn-secondary" style="padding:4px 10px; font-size:0.8rem;" data-ld-toggle="${l.id}" data-active="${l.is_active}">${l.is_active ? "إيقاف" : "تشغيل"}</button>
-                <button type="button" class="studio-btn studio-btn-secondary" style="padding:4px 10px; font-size:0.8rem;" data-ld-pass="${l.id}">كلمة مرور جديدة</button>
               </td></tr>`).join("")}</tbody></table></div>`
-        : `<p class="studio-hint mb-0">لسه معملتش أي ليدر.</p>`;
+        : `<p class="studio-hint mb-0">لسه معملتش أي قائد فريق.</p>`;
     } catch (err) {
       wrap.innerHTML = `<p class="studio-error" style="display:block;">${err.message}</p>`;
     }
   }
   loadLeaders();
   document.getElementById("leaders-list").addEventListener("click", async (e) => {
-    const tg = e.target.closest("button[data-ld-toggle]"), ps = e.target.closest("button[data-ld-pass]");
+    const tg = e.target.closest("button[data-ld-toggle]");
     try {
       if (tg) { await NMStudio.apiUpdateLeader(tg.dataset.ldToggle, { isActive: tg.dataset.active !== "true" }); loadLeaders(); }
-      if (ps) {
-        const pw = prompt("اكتب كلمة المرور الجديدة (6 أحرف على الأقل):");
-        if (pw) { await NMStudio.apiUpdateLeader(ps.dataset.ldPass, { password: pw }); alert("اتغيّرت كلمة المرور."); }
-      }
     } catch (err) { alert(err.message); }
-  });
-  document.getElementById("ld-create-btn").addEventListener("click", async () => {
-    const errorBox = document.getElementById("ld-create-error"), successBox = document.getElementById("ld-create-success");
-    errorBox.style.display = "none"; successBox.style.display = "none";
-    const name = document.getElementById("ld-name").value.trim(), email = document.getElementById("ld-email").value.trim(), password = document.getElementById("ld-password").value;
-    if (!name || !email || !password) { errorBox.textContent = "املا كل الحقول."; errorBox.style.display = "block"; return; }
-    const btn = document.getElementById("ld-create-btn");
-    btn.disabled = true; btn.textContent = "جاري الإضافة...";
-    try {
-      const l = await NMStudio.apiCreateLeader({ name, email, password });
-      successBox.textContent = `✓ اتعمل الحساب. كود الليدر: ${l.leader_code}`;
-      successBox.style.display = "block";
-      ["ld-name", "ld-email", "ld-password"].forEach(id => { document.getElementById(id).value = ""; });
-      loadLeaders();
-    } catch (err) {
-      errorBox.textContent = err.message; errorBox.style.display = "block";
-    } finally {
-      btn.disabled = false; btn.textContent = "+ إضافة ليدر";
-    }
-  });
-
-  document.getElementById("qa-create-btn").addEventListener("click", async () => {
-    const errorBox = document.getElementById("qa-create-error");
-    const successBox = document.getElementById("qa-create-success");
-    errorBox.style.display = "none"; successBox.style.display = "none";
-    const name = document.getElementById("qa-name").value.trim();
-    const email = document.getElementById("qa-email").value.trim();
-    const password = document.getElementById("qa-password").value;
-    if (!name || !email || !password) {
-      errorBox.textContent = "املا كل الحقول.";
-      errorBox.style.display = "block";
-      return;
-    }
-    const btn = document.getElementById("qa-create-btn");
-    btn.disabled = true; btn.textContent = "جاري الإضافة...";
-    try {
-      await NMStudio.apiCreateQaReviewer({ name, email, password });
-      successBox.textContent = "✓ اتعمل الحساب بنجاح";
-      successBox.style.display = "block";
-      document.getElementById("qa-name").value = "";
-      document.getElementById("qa-email").value = "";
-      document.getElementById("qa-password").value = "";
-      loadQaReviewers();
-    } catch (err) {
-      errorBox.textContent = err.message;
-      errorBox.style.display = "block";
-    } finally {
-      btn.disabled = false; btn.textContent = "+ إضافة مراجع QA";
-    }
   });
 </script>
 </body>

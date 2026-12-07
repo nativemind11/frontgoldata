@@ -79,7 +79,7 @@
     var box = $(boxId);
     if (!box) return;
     box.innerHTML =
-      '<label class="fb-check"><input type="checkbox" id="' + p + '-has-deadline"> <span>إضافة ديدلاين للمهمة (تايمر على كارت المهمة)</span></label>' +
+      '<label class="fb-check"><input type="checkbox" id="' + p + '-has-deadline"> <span>إضافة ديدلاين للتاسك (تايمر على كارت التاسك)</span></label>' +
       '<div id="' + p + '-dl-box" class="hidden" style="margin-top:8px;">' +
         '<div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:10px;">' +
           '<label class="fb-check"><input type="radio" name="' + p + '-dl-mode" value="after" checked> <span>بعد مدة</span></label>' +
@@ -131,7 +131,7 @@
       document.querySelector('input[name="' + p + '-dl-mode"][value="date"]').checked = true;
       $(p + "-dl-at").value = localValue(d);
       setNote(p, d.getTime() <= Date.now()
-        ? "الديدلاين ده خلص، فالمهمة مش ظاهرة للمتسجّلين. غيّر الميعاد لوقت جاي وهترجع تظهر تاني."
+        ? "الديدلاين ده خلص، فالتاسك مش ظاهر للأعضاء. غيّر الميعاد لوقت جاي وهترجع تظهر تاني."
         : "الديدلاين الحالي: " + when(iso));
     } else {
       document.querySelector('input[name="' + p + '-dl-mode"][value="after"]').checked = true;

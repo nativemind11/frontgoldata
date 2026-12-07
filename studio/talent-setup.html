@@ -19,8 +19,11 @@
 <meta name="twitter:title" content="بياناتك — Studio">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 </head>
 <body class="studio">
@@ -38,8 +41,8 @@
     <!-- v10: a password-protected task asks for its password first; everything below stays hidden until it is typed -->
     <div id="gate" class="hidden">
       <div style="font-size:2rem; margin-bottom:6px;">🔒</div>
-      <h3 style="margin:0 0 6px;">المهمة دي محمية بكلمة سر</h3>
-      <p class="studio-subtitle" style="margin-bottom:12px;">اكتب كلمة السر اللي اتبعتتلك عشان تفتح المهمة وتكمل.</p>
+      <h3 style="margin:0 0 6px;">التاسك ده محمي بكلمة سر</h3>
+      <p class="studio-subtitle" style="margin-bottom:12px;">اكتب كلمة السر اللي اتبعتتلك عشان تفتح التاسك وتكمل.</p>
       <div class="studio-field">
         <label for="gate-password">كلمة السر</label>
         <div style="display:flex; gap:8px;">
@@ -48,7 +51,7 @@
         </div>
       </div>
       <p class="studio-error" id="gate-error"></p>
-      <button type="button" class="studio-btn studio-btn-primary studio-btn-block" id="gate-btn">فتح المهمة</button>
+      <button type="button" class="studio-btn studio-btn-primary studio-btn-block" id="gate-btn">فتح التاسك</button>
     </div>
 
     <div id="main-form">
@@ -68,7 +71,6 @@
 
     <p class="studio-error" id="final-error"></p>
     <button type="button" class="studio-btn studio-btn-primary studio-btn-block" id="start-btn" disabled>🎙️ ابدأ التسجيل</button>
-    <button type="button" class="studio-btn studio-btn-secondary studio-btn-block hidden" id="relogin-btn" style="margin-top:10px;">إنشاء حساب جديد</button>
     </div>
   </div>
 </main>
@@ -162,8 +164,6 @@
     }
   });
 
-  $("relogin-btn").addEventListener("click", () => { NMTalent.logout(); location.href = "talent-login.html?mode=signup"; });
-
   async function refreshTask() {
     try {
       const detail = await NMTalent.getTaskDetail(taskId);
@@ -215,7 +215,7 @@
       box.textContent = err.message; box.style.display = "block";
       $("gate-password").select();
     } finally {
-      btn.disabled = false; btn.textContent = "فتح المهمة";
+      btn.disabled = false; btn.textContent = "فتح التاسك";
     }
   }
   $("gate-btn").addEventListener("click", submitGate);
@@ -223,15 +223,8 @@
 
   (async function init() {
     try { me = await NMTalent.getMe(); } catch (err) { me = NMTalent.currentTalent(); }
-    if (!me || !me.gender || !me.age) {
-      // an account made before the real data existed: it has to be re-created once
-      $("task-title").textContent = "بياناتك ناقصة";
-      $("final-error").textContent = "حسابك ناقص بيانات (النوع والسن). اعمل حساب جديد ببياناتك وجرّب تاني.";
-      $("final-error").style.display = "block";
-      $("start-btn").classList.add("hidden");
-      $("relogin-btn").classList.remove("hidden");
-      return;
-    }
+    // gender / age are edited in the Workspace profile (this page does not send him back automatically, so no loop)
+    if (!me || !me.gender || !me.age) { location.replace("../workspace/profile.html"); return; }
     renderMyData();
     await refreshTask();
     if (!task) return;

@@ -1,7 +1,7 @@
 // ============================================================================
-// The ONLY place that says where the Studio's backend (API) lives.
-// After deploying the backend (e.g. on Vercel), put its address here — no trailing slash.
+// The backend address is written in ONE place: ../workspace/js/config.js (apiBase), next to the Supabase values.
+// Every Studio page loads that file just before this one. Nothing to edit here.
 // ============================================================================
 window.STUDIO_CONFIG = {
-  apiBase: "https://YOUR-STUDIO-API.vercel.app",   // <- replace with your backend address (see questverse-studio-api / SETUP-BACKEND-AR.md)
+  apiBase: String((window.QV_CONFIG && window.QV_CONFIG.apiBase) || "").replace(/\/+$/, ""),
 };

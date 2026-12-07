@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>لوحة مراجع QA — Studio</title>
+<title>لوحة مراجع جودة — Studio</title>
 <meta name="description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <meta name="theme-color" content="#EAF0FF">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
@@ -13,14 +13,17 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Questverse Studio">
 <meta property="og:locale" content="ar_AR">
-<meta property="og:title" content="لوحة مراجع QA — Studio">
+<meta property="og:title" content="لوحة مراجع جودة — Studio">
 <meta property="og:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="لوحة مراجع QA — Studio">
+<meta name="twitter:title" content="لوحة مراجع جودة — Studio">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 <style>
   .qa-toolbar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:18px; }
@@ -60,7 +63,7 @@
   <div id="share-links" style="margin-top:18px;"></div>
 
   <div class="qa-toolbar" id="qa-toolbar" style="display:none;">
-    <input type="search" id="qa-search" placeholder="ابحث باسم المهمة..." autocomplete="off">
+    <input type="search" id="qa-search" placeholder="ابحث باسم التاسك..." autocomplete="off">
     <button type="button" class="studio-btn studio-btn-secondary" id="qa-open-all" style="padding:8px 14px;">فتح الكل</button>
     <button type="button" class="studio-btn studio-btn-secondary" id="qa-close-all" style="padding:8px 14px;">قفل الكل</button>
   </div>
@@ -162,7 +165,7 @@
     const total = state.boxes.reduce((n, b) => n + b.sessions.length, 0);
     document.getElementById("qa-toolbar").style.display = state.boxes.length ? "flex" : "none";
     document.getElementById("qa-summary").innerHTML = state.boxes.length
-      ? `<span>${total} تسليم منتظر في ${state.boxes.length} مهمة</span>` : "";
+      ? `<span>${total} تسليم منتظر في ${state.boxes.length} تاسك</span>` : "";
     if (!state.boxes.length) {
       wrap.innerHTML = `<div class="studio-card"><div class="studio-empty"><div class="icon">✅</div><p>مفيش تسليمات منتظرة المراجعة دلوقتي.</p></div></div>`;
       return;
@@ -188,7 +191,7 @@
         <span class="qa-box-title">${escapeHtml(b.title)}</span>
         <span class="qa-box-meta">
           <span class="studio-pill status-pending">${b.sessions.length} تسليم</span>
-          ${b.taskCount > 1 ? `<span class="studio-pill">${b.taskCount} مهام بنفس الاسم</span>` : ""}
+          ${b.taskCount > 1 ? `<span class="studio-pill">${b.taskCount} تاسكات بنفس الاسم</span>` : ""}
           ${(b.leaders || []).map((c) => `<span class="studio-code">${escapeHtml(c)}</span>`).join("")}
           <span class="studio-hint" style="margin:0;">${oldest}</span>
         </span>
@@ -207,7 +210,7 @@
         ${first ? `<div class="qa-box-actions"><a class="studio-btn studio-btn-primary" style="padding:7px 14px; font-size:0.82rem;" href="qa-review.html?session=${first.id}">▶ <span>ابدأ بأقدم تسليم</span></a></div>` : ""}
         <div class="studio-table-wrap">
           <table class="studio-table">
-            <thead><tr><th>الليدر</th><th>الاسم المستعار</th><th>النوع</th><th>الجمل</th><th>الانتظار</th><th></th></tr></thead>
+            <thead><tr><th>قائد الفريق</th><th>الاسم المستعار</th><th>النوع</th><th>الجمل</th><th>الانتظار</th><th></th></tr></thead>
             <tbody>
               ${sessions.map((s) => `
                 <tr id="row-${s.id}">

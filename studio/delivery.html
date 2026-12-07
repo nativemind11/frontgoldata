@@ -19,8 +19,11 @@
 <meta name="twitter:title" content="التسليم للشركة — Studio">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 <style>
   .dl-task { margin-bottom: 22px; }
@@ -56,9 +59,9 @@
 </header>
 
 <main class="studio-shell wide">
-  <div class="studio-eyebrow">لوحة الهيد ليدر</div>
+  <div class="studio-eyebrow">لوحة مدير البرنامج</div>
   <h1 class="studio-title">التسليم للشركة</h1>
-  <p class="studio-subtitle">التسليمات اللي QA وافق عليها (أو اللي اتسلّمت من مهمة من غير QA)، متقسّمة حسب المهمة والنوع، وتحتها كل مراجع ويوم. دوس "تجميع" عشان كل ملفات الـ ZIP تتجمع في ملف واحد كبير وتنتقل لخانة "تم التسليم".</p>
+  <p class="studio-subtitle">التسليمات اللي مراجع الجودة وافق عليها (أو اللي اتسلّمت من تاسك من غير مراجعة الجودة)، متقسّمة حسب التاسك والنوع، وتحتها كل مراجع ويوم. دوس "تجميع" عشان كل ملفات الـ ZIP تتجمع في ملف واحد كبير وتنتقل لخانة "تم التسليم".</p>
 
   <div class="studio-card dl-storage" id="storage-card"><div class="studio-hint">جاري قراءة مساحة درايف...</div></div>
 
@@ -129,7 +132,7 @@
         <div class="dl-group-head">
           <div>
             <div class="dl-when">📅 ${esc(when)}</div>
-            <div class="dl-meta">${skipQa ? `<span>بدون مراجعة QA</span>` : `<span>مراجع الـ QA:</span> <b>${esc(g.qaName || "غير معروف")}</b>`} · ${g.sessions.length} تاسك</div>
+            <div class="dl-meta">${skipQa ? `<span>بدون مراجعة الجودة</span>` : `<span>مراجع الجودة:</span> <b>${esc(g.qaName || "غير معروف")}</b>`} · ${g.sessions.length} تاسك</div>
           </div>
           <div class="dl-actions">
             <button class="studio-btn studio-btn-primary" data-act="collect" data-ref="${ti}|${gender}|${gi}">📦 تجميع (Collect)</button>
@@ -162,7 +165,7 @@
     const total = tree.reduce((n, t) => n + t.total, 0);
     $("count-pending").textContent = total ? `(${total})` : "";
     if (!tree.length) {
-      wrap.innerHTML = `<div class="studio-card"><div class="studio-empty"><div class="icon">📭</div><p>مفيش تسليمات معتمدة مستنية. أول ما QA يوافق على تسليمات (أو متسجّل يسلّم مهمة من غير QA) هتظهر هنا.</p></div></div>`;
+      wrap.innerHTML = `<div class="studio-card"><div class="studio-empty"><div class="icon">📭</div><p>مفيش تسليمات معتمدة مستنية. أول ما مراجع الجودة يوافق على تسليمات (أو عضو يسلّم تاسك من غير مراجعة الجودة) هتظهر هنا.</p></div></div>`;
       return;
     }
     wrap.innerHTML = tree.map((task, ti) => `
@@ -227,13 +230,13 @@
         <h3 style="margin:0 0 10px;">${esc(list[0].task_title)}</h3>
         <div class="studio-table-wrap">
           <table class="studio-table">
-            <thead><tr><th>اتسلّم في</th><th>النوع</th><th>مراجع QA</th><th>يوم المراجعة</th><th>التاسكات</th><th>الحجم</th><th></th></tr></thead>
+            <thead><tr><th>اتسلّم في</th><th>النوع</th><th>مراجع جودة</th><th>يوم المراجعة</th><th>التاسكات</th><th>الحجم</th><th></th></tr></thead>
             <tbody>
               ${list.map((b) => `
                 <tr>
                   <td>${b.status === "collecting" ? `<span class="studio-pill status-pending">⏳ قيد التجميع</span>` : esc(fmtDateTime(b.delivered_at))}</td>
                   <td>${GENDER[b.gender].label}</td>
-                  <td>${b.qa_name ? esc(b.qa_name) : b.skip_qa ? `<span>بدون QA</span>` : esc("غير معروف")}</td>
+                  <td>${b.qa_name ? esc(b.qa_name) : b.skip_qa ? `<span>بدون مراجعة الجودة</span>` : esc("غير معروف")}</td>
                   <td>${esc(fmtDay(b.group_day))}</td>
                   <td>${esc(b.session_count)}</td>
                   <td>${esc(fmtSize(b.zip_size_bytes))}</td>

@@ -143,6 +143,7 @@
 
   // ---------- language switcher (six buttons) ----------
   function injectToggle() {
+    if (window.QVShell) return;   // the app shell (workspace/js/shell.js) has the language list
     if (document.getElementById("studio-lang-toggle")) return;
     var header = document.querySelector(".studio-header");
     var box = document.createElement("div");

@@ -61,20 +61,26 @@
     var code = opts && opts.leaderCode ? String(opts.leaderCode).trim() : "";
 
     var tasksPath = "tasks.html" + (code ? "?leader=" + encodeURIComponent(code) : "");
-    // After signing up, a talent coming from a leader's link lands on tasks with that leader's code.
-    var signupPath = "talent-login.html?mode=signup" + (code ? "&return=" + encodeURIComponent(tasksPath) : "");
+    // Accounts are made in the Workspace. A leader's link carries his TEAM code (added below once it is read).
+    var signup = { label: "رابط إنشاء حساب للأعضاء", url: abs("../workspace/signup.html"), msg: "اعمل حساب على Studio عشان تبدأ تسجّل:" };
 
     var card = el("div", { className: "studio-card" }, "margin-bottom:18px;");
-    card.appendChild(el("h3", { textContent: "🔗 روابط للمتسجّلين" }, "margin-top:0;"));
+    card.appendChild(el("h3", { textContent: "🔗 روابط للأعضاء" }, "margin-top:0;"));
     card.appendChild(el("p", {
       className: "studio-subtitle",
       textContent: code
-        ? "ابعت الروابط دي للمتسجّلين. فيها كود الليدر بتاعك تلقائيًا، فالمتسجّل بيبدأ بيه من غير ما يختار."
-        : "ابعت الروابط دي للمتسجّلين عشان يعملوا حساب، وبعدها يختاروا مهمة وكود الليدر."
+        ? "ابعت الروابط دي للأعضاء. فيها كود قائد الفريق بتاعك تلقائيًا، فالعضو بيبدأ بيه من غير ما يختار."
+        : "ابعت الروابط دي للأعضاء عشان يعملوا حساب، وبعدها يختاروا تاسك وكود قائد الفريق."
     }, "margin-bottom:0;"));
 
-    card.appendChild(row({ label: "رابط إنشاء حساب للمتسجّلين", url: abs(signupPath), msg: "اعمل حساب على Studio عشان تبدأ تسجّل:" }));
-    card.appendChild(row({ label: "رابط المهام المتاحة", url: abs(tasksPath), msg: "المهام المتاحة على Studio:" }));
+    var signupRow = row(signup);
+    card.appendChild(signupRow);
+    if (window.QVStudio) window.QVStudio.myProfile("team_code").then(function (p) {
+      if (!p || !p.team_code) return;
+      signup.url = abs("../workspace/signup.html?team=" + encodeURIComponent(p.team_code));
+      signupRow.querySelector("input").value = signup.url;
+    }).catch(function () {});
+    card.appendChild(row({ label: "رابط التاسكات المتاحة", url: abs(tasksPath), msg: "التاسكات المتاحة على Studio:" }));
 
     host.innerHTML = "";
     host.appendChild(card);

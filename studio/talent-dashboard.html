@@ -19,8 +19,11 @@
 <meta name="twitter:title" content="حسابي — Studio">
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
-<script src="js/studio-theme.js"></script>
+<link rel="stylesheet" href="../workspace/css/shell.css">
+<script src="../workspace/js/shell.js"></script>
+<script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
+<script src="js/studio-session.js"></script>
 <script src="js/studio-i18n-load.js"></script>
 </head>
 <body class="studio">
@@ -39,15 +42,15 @@
 
   <div class="studio-tabs" id="dash-tabs">
     <div class="studio-tab active" data-tab="available">المتاحة <span class="tab-count" id="count-available"></span></div>
-    <div class="studio-tab" data-tab="mine">مهامي <span class="tab-count" id="count-mine"></span></div>
+    <div class="studio-tab" data-tab="mine">تاسكاتي <span class="tab-count" id="count-mine"></span></div>
     <div class="studio-tab" data-tab="feedback">الفيدباك والريورك <span class="tab-count" id="count-feedback"></span></div>
   </div>
 
   <!-- 1) available tasks: only what this talent can still start -->
   <section id="tab-available">
-    <p class="studio-hint">المهام اللي تقدر تبدأها دلوقتي. المهمة اللي سلّمتها بتختفي من هنا وبتلاقيها في "مهامي".</p>
+    <p class="studio-hint">التاسكات اللي تقدر تبدأها دلوقتي. التاسك اللي سلّمته بيختفي من هنا وبتلاقيه في "تاسكاتي".</p>
     <div id="tasks-wrap" class="tc-grid" style="margin-top:12px;">
-      <p class="studio-hint">جاري تحميل المهام...</p>
+      <p class="studio-hint">جاري تحميل التاسكات...</p>
     </div>
   </section>
 
@@ -67,7 +70,7 @@
   <!-- leader-code picker popup -->
   <div id="picker-overlay" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:50;">
     <div class="studio-card" style="max-width:420px; width:100%; max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px); display:flex; flex-direction:column;">
-      <h3 style="margin-top:0;">اختار كود الليدر بتاعك</h3>
+      <h3 style="margin-top:0;">اختار كود قائد الفريق بتاعك</h3>
       <div id="picker-leaders" style="flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;"></div>
       <button class="studio-btn studio-btn-secondary studio-btn-block" style="margin-top:14px;" id="picker-close">إلغاء</button>
     </div>
@@ -111,13 +114,13 @@
     const wrap = $("tasks-wrap");
     setCount("count-available", tasks.length);
     if (!tasks.length) {
-      wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>مفيش مهام متاحة ليك دلوقتي. لما تنزل مهمة جديدة هتظهر هنا.</p></div>`;
+      wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>مفيش تاسكات متاحة ليك دلوقتي. لما تنزل تاسك جديد هيظهر هنا.</p></div>`;
       return;
     }
     wrap.innerHTML = tasks.map(t => NMTaskCard.html(t, {
       button: `<button class="studio-btn studio-btn-primary studio-btn-block" onclick="openPicker('${t.id}')"><span>ابدأ التسجيل</span></button>`,
     })).join("");
-    if (!wrap.innerHTML.trim()) wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>مفيش مهام متاحة ليك دلوقتي. لما تنزل مهمة جديدة هتظهر هنا.</p></div>`;
+    if (!wrap.innerHTML.trim()) wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>مفيش تاسكات متاحة ليك دلوقتي. لما تنزل تاسك جديد هيظهر هنا.</p></div>`;
   }
   // v14: a task whose deadline just ran out was removed by the countdown; reload the list so the count and the empty message are right
   window.nmOnTaskExpired = () => NMTalent.getTasks().then(renderAvailable).catch(() => {});
@@ -131,7 +134,7 @@
       const detail = await NMTalent.getTaskDetail(taskId);
       if (detail.task.direct) { goToSetup(taskId, null); return; }      // direct task: no leader to pick
       if (!detail.leaders.length) {
-        leadersBox.innerHTML = `<p class="studio-hint mb-0">مفيش أكواد ليدرز متاحة للمهمة دي دلوقتي.</p>`;
+        leadersBox.innerHTML = `<p class="studio-hint mb-0">مفيش أكواد قادة فرق متاحة للتاسك ده دلوقتي.</p>`;
         return;
       }
       const leaderFull = (id) => { const ls = detail.leaderSlots && detail.leaderSlots[id]; return !!(ls && ls.limited && ls.slots.every(x => x.max === 0 || x.remaining <= 0)); };
@@ -180,7 +183,7 @@
     wrap.innerHTML = `
       <div class="studio-table-wrap">
         <table class="studio-table">
-          <thead><tr><th>المهمة</th><th>الليدر</th><th>الاسم المستعار</th><th>التقدّم</th><th>الحالة</th><th></th></tr></thead>
+          <thead><tr><th>التاسك</th><th>قائد الفريق</th><th>الاسم المستعار</th><th>التقدّم</th><th>الحالة</th><th></th></tr></thead>
           <tbody>
             ${sessions.map(s => `
               <tr>
@@ -263,7 +266,7 @@
             </div>`).join("")}
           ${withdrawn.map(i => `
             <div style="padding:8px 0; color:var(--studio-danger);">
-              ⛔ <b>${escapeHtml(i.task_title)}</b>${NMPrice.num(i.task_price) !== null ? ` ${NMPrice.badge(i.task_price)}` : ""} — المهلة خلصت واتسحب منك الاسم. لو لسه عايز تشتغل على المهمة دي، ابدأ تسجيل جديد من تبويب "المتاحة".
+              ⛔ <b>${escapeHtml(i.task_title)}</b>${NMPrice.num(i.task_price) !== null ? ` ${NMPrice.badge(i.task_price)}` : ""} — المهلة خلصت واتسحب منك الاسم. لو لسه عايز تشتغل على التاسك ده، ابدأ تسجيل جديد من تبويب "المتاحة".
             </div>`).join("")}
         </div>`);
     }
