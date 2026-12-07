@@ -1,0 +1,82 @@
+/* Questverse app shell (js/shell.js), identical on the Workspace and the Studio. Logical properties for RTL. */
+:root {
+  --qvs-w: 244px; --qvs-h: 62px;
+  --qvs-bg: #070b18; --qvs-side: #0a1128; --qvs-pop: #0c1430; --qvs-fg: #eaf0ff; --qvs-soft: rgba(234,240,255,.72);
+  --qvs-faint: rgba(234,240,255,.52); --qvs-line: rgba(234,240,255,.14); --qvs-teal: #54c8ff; --qvs-active: rgba(61,123,255,.18);
+  --qvs-font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html[lang="ar"] { --qvs-font: "IBM Plex Sans Arabic", "Instrument Sans", system-ui, sans-serif; }
+html[data-theme="light"] {
+  --qvs-bg: #ffffff; --qvs-side: #f7f9ff; --qvs-pop: #ffffff; --qvs-fg: #0b1535; --qvs-soft: #3d4c72;
+  --qvs-faint: #66749a; --qvs-line: #d5def5; --qvs-teal: #0b6e99; --qvs-active: rgba(61,123,255,.12);
+}
+body.qvs { padding-inline-start: var(--qvs-w); }
+body.qvs.qvs-nonav, body.qvs.qvs-collapsed { padding-inline-start: 0; }
+.qvs-top, .qvs-side { font-family: var(--qvs-font); color: var(--qvs-fg); box-sizing: border-box; }
+.qvs-top *, .qvs-side * { box-sizing: border-box; }
+
+.qvs-top { position: sticky; top: 0; z-index: 30; block-size: var(--qvs-h); display: flex; align-items: center; gap: 12px; padding-inline: 20px; background: var(--qvs-bg); border-block-end: 1px solid var(--qvs-line); }
+.qvs-tools { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; min-inline-size: 0; }
+.qvs-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--qvs-fg); text-decoration: none; }
+.qvs-brand svg { inline-size: 34px; block-size: 34px; flex: none; }
+.qvs-brand b { display: block; font: 700 1.02rem/1 "Syne", var(--qvs-font); }
+.qvs-brand small { display: block; margin-block-start: 3px; font: 600 .68rem/1.2 var(--qvs-font); color: var(--qvs-teal); letter-spacing: .14em; text-transform: uppercase; }
+html[lang="ar"] .qvs-brand small { letter-spacing: 0; }
+/* the brand is in the side bar on wide screens, in the top bar otherwise */
+body.qvs:not(.qvs-nonav):not(.qvs-collapsed) .qvs-top .qvs-brand, body.qvs:not(.qvs-nonav):not(.qvs-collapsed) .qvs-menu { display: none; }
+
+.qvs-icon, .qvs-who, .qvs-top select.qvs-lang { font: 500 .85rem/1 var(--qvs-font); color: var(--qvs-fg); background: transparent; border: 1px solid var(--qvs-line); border-radius: 999px; block-size: 36px; cursor: pointer; }
+.qvs-icon { inline-size: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.qvs-top select.qvs-lang { inline-size: auto; padding: 0 10px; background: var(--qvs-bg); appearance: auto; -webkit-appearance: auto; }
+.qvs-top select.qvs-lang option { background: var(--qvs-pop); color: var(--qvs-fg); }
+.qvs-signin { font-size: .875rem; color: var(--qvs-teal); text-decoration: none; white-space: nowrap; }
+.qvs-user { position: relative; min-inline-size: 0; }
+.qvs-who { display: inline-flex; align-items: center; gap: 8px; padding-block: 0; padding-inline: 4px 12px; max-inline-size: 220px; }
+.qvs-avatar { inline-size: 28px; block-size: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #2a5fe0; color: #fff; font-weight: 700; flex: none; }
+.qvs-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qvs-pop { position: absolute; inset-block-start: calc(100% + 8px); inset-inline-end: 0; min-inline-size: 220px; max-inline-size: 80vw; padding: 8px; background: var(--qvs-pop); border: 1px solid var(--qvs-line); border-radius: 14px; box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); }
+.qvs-pop[hidden] { display: none; }
+.qvs-pop p { margin: 0; padding: 6px 10px 10px; border-block-end: 1px solid var(--qvs-line); overflow-wrap: anywhere; }
+.qvs-pop p span, .qvs-pop p em { display: block; font-size: .8rem; font-style: normal; color: var(--qvs-faint); text-align: start; }
+.qvs-pop a, .qvs-pop button { display: block; inline-size: 100%; margin-block-start: 4px; padding: 9px 10px; font: inherit; font-size: .9rem; text-align: start; color: var(--qvs-fg); background: transparent; border: 0; border-radius: 9px; text-decoration: none; cursor: pointer; }
+.qvs-pop a:hover, .qvs-pop button:hover { background: var(--qvs-active); }
+
+.qvs-side { position: fixed; inset-block: 0; inset-inline-start: 0; z-index: 40; inline-size: var(--qvs-w); padding: 14px 12px 24px; overflow-y: auto; background: var(--qvs-side); border-inline-end: 1px solid var(--qvs-line); }
+.qvs-side .qvs-brand { padding: 0 8px 8px; }
+.qvs-side nav { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+.qvs-group { margin: 18px 0 6px; padding-inline: 12px; font-size: .7rem; font-weight: 600; color: var(--qvs-faint); letter-spacing: .14em; text-transform: uppercase; }
+html[lang="ar"] .qvs-group { letter-spacing: 0; }
+.qvs-side nav a { padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; color: var(--qvs-soft); font-size: .925rem; text-decoration: none; }
+.qvs-side nav a:hover { color: var(--qvs-fg); border-color: var(--qvs-line); }
+.qvs-side nav a[aria-current="page"] { color: var(--qvs-fg); background: var(--qvs-active); border-color: rgba(61,123,255,.4); }
+.qvs-scrim { position: fixed; inset: 0; z-index: 35; background: rgba(0,0,0,.5); display: none; }
+.qvs-top :focus-visible, .qvs-side :focus-visible { outline: 2px solid var(--qvs-teal); outline-offset: 2px; }
+
+/* off-canvas: narrow screens, and always on the recording page */
+body.qvs-collapsed .qvs-side { visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
+html[dir="rtl"] body.qvs-collapsed .qvs-side { transform: translateX(100%); }
+body.qvs-collapsed.qvs-open .qvs-side, html[dir="rtl"] body.qvs-collapsed.qvs-open .qvs-side { visibility: visible; transform: none; }
+body.qvs-open .qvs-scrim { display: block; }
+@media (max-width: 960px) {
+  body.qvs { padding-inline-start: 0; }
+  body.qvs .qvs-side { visibility: hidden; transform: translateX(-100%); transition: transform .2s, visibility .2s; }
+  html[dir="rtl"] body.qvs .qvs-side { transform: translateX(100%); }
+  body.qvs.qvs-open .qvs-side, html[dir="rtl"] body.qvs.qvs-open .qvs-side { visibility: visible; transform: none; }
+  body.qvs:not(.qvs-nonav):not(.qvs-collapsed) .qvs-top .qvs-brand { display: inline-flex; }
+  body.qvs:not(.qvs-nonav):not(.qvs-collapsed) .qvs-menu { display: inline-flex; }
+}
+@media (max-width: 560px) {
+  .qvs-top { padding-inline: 10px; gap: 8px; }
+  .qvs-top .qvs-brand span, .qvs-name { display: none; }
+  .qvs-who { padding-inline-end: 4px; }
+  .qvs-top select.qvs-lang { max-inline-size: 104px; }
+}
+@media (prefers-reduced-motion: reduce) { .qvs-side { transition: none !important; } }
+
+/* Studio: what remains of the old page header sits under the shell as a slim row */
+body.studio.qvs .studio-header { background: transparent; border-block-end: 0; padding: 14px 24px 0; justify-content: flex-start; flex-wrap: wrap; gap: 14px; }
+body.studio.qvs .studio-header .studio-logo, body.studio.qvs .studio-header #logout-link, body.studio.qvs .studio-header #header-account,
+body.studio.qvs .studio-header #hl-name, body.studio.qvs .studio-header #leader-name, body.studio.qvs .studio-header #qa-name,
+body.studio.qvs .studio-header #talent-name { display: none; }
+body.studio.qvs .studio-header.qvs-empty { display: none; }
+body.studio.qvs .studio-shell { padding-block-start: 32px; }
