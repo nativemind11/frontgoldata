@@ -1,115 +1,62 @@
-<!doctype html>
-<html lang="en" dir="ltr">
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Questverse Solutions — Multilingual AI data services</title>
-  <meta name="description" content="Human expertise in every language, turned into the data that trains better AI." />
-  <meta name="robots" content="index,follow" />
-  <meta name="theme-color" content="#070B18" />
-  <script>
-    /* Theme (light is the default). Runs before the CSS paints, so there is no flash. Choice is saved as "qv-theme". */
-    (function () {
-      var t = "light";
-      try { var v = localStorage.getItem("qv-theme"); if (v === "dark" || v === "light") t = v; } catch (e) { /* storage blocked */ }
-      var d = document.documentElement; d.setAttribute("data-theme", t); d.style.colorScheme = t;
-      var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#EAF0FF" : "#070B18");
-    })();
-  </script>
-  <link rel="canonical" id="canonical" href="https://nativemind11.github.io/frontgoldata/" />
-  <link rel="alternate" hreflang="en" href="https://nativemind11.github.io/frontgoldata/" data-static-hreflang />
-  <link rel="alternate" hreflang="x-default" href="https://nativemind11.github.io/frontgoldata/" data-static-hreflang />
-  <meta property="og:url" content="https://nativemind11.github.io/frontgoldata/" />
-  <meta property="og:image" content="https://nativemind11.github.io/frontgoldata/images/og.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta name="twitter:image" content="https://nativemind11.github.io/frontgoldata/images/og.jpg" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Questverse" />
-  <meta property="og:title" content="Questverse Solutions — Multilingual AI data services" />
-  <meta property="og:description" content="Human expertise in every language, turned into the data that trains better AI." />
-  <!-- After deploy, add ABSOLUTE image URLs (social networks ignore relative paths). A brand-only
-       card ships as images/og.png; replace with images/og.webp when you have the final art:
-  <meta property="og:image" content="https://USER.github.io/REPO/images/og.png" />
-  <meta name="twitter:image" content="https://USER.github.io/REPO/images/og.png" /> -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32" />
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="manifest" href="site.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@700&display=swap" />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Syne:wght@700&display=swap" />
-  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="css/style.css" />
-  <script type="application/ld+json" id="ld-org">{"@context":"https://schema.org","@type":"Organization","name":"Questverse","url":"https://nativemind11.github.io/frontgoldata/","description":"Human expertise in every language, turned into the data that trains better AI.","email":"nativemind.contact@gmail.com","telephone":"+201558126147","sameAs":[]}</script>
-  <script type="application/ld+json" id="ld-page">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Which languages do you cover?","acceptedAnswer":{"@type":"Answer","text":"Share your target locales and we confirm coverage and timelines before work starts."}},{"@type":"Question","name":"How do you keep our data secure?","acceptedAnswer":{"@type":"Answer","text":"Limited access, signed NDAs, and storage and deletion rules agreed up front."}},{"@type":"Question","name":"How do you control quality?","acceptedAnswer":{"@type":"Answer","text":"Qualified contributors, layered review, and quality reports during the project."}},{"@type":"Question","name":"Can we start with a pilot?","acceptedAnswer":{"@type":"Answer","text":"Yes. A small pilot batch proves quality before you commit to full volume."}},{"@type":"Question","name":"How is pricing structured?","acceptedAnswer":{"@type":"Answer","text":"Per unit, per hour, or a fixed fee. Every quote is itemized."}}]}</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Studio — استوديو التسجيل الصوتي</title>
+<meta name="description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
+<meta name="theme-color" content="#EAF0FF">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Questverse Studio">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="Studio — استوديو التسجيل الصوتي">
+<meta property="og:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Studio — استوديو التسجيل الصوتي">
+<meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
+<link rel="stylesheet" href="css/studio.css">
+<script src="js/studio-theme.js"></script>
+<script src="js/config.js"></script>
+<script src="js/studio-i18n-load.js"></script>
 </head>
-<body data-tone="ink">
-  <a class="skip-link" href="#view" onclick="event.preventDefault();document.getElementById('view').focus()">Skip to content</a>
-  <div id="live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+<body class="studio">
 
-  <!-- Preloader: the logo mark draws itself with real loading progress -->
-  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading Questverse">
-    <div class="preloader__inner">
-      <svg class="preloader__mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M40 47.32A20 20 0 1 1 47.32 40" fill="none" stroke="rgba(234,240,255,.12)" stroke-width="6" stroke-linecap="round"/><path d="M43 43L51 51" fill="none" stroke="rgba(234,240,255,.12)" stroke-width="6" stroke-linecap="round"/><path class="lm-ring" pathLength="1" d="M40 47.32A20 20 0 1 1 47.32 40" fill="none" stroke="#EAF0FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-bar lm-b1" d="M23.5 26.5v7" fill="none" stroke="#3D7BFF" stroke-width="4" stroke-linecap="round"/><path class="lm-bar lm-b2" d="M30 21v18" fill="none" stroke="#54c8ff" stroke-width="4" stroke-linecap="round"/><path class="lm-bar lm-b3" d="M36.5 25v10" fill="none" stroke="#3D7BFF" stroke-width="4" stroke-linecap="round"/><path class="lm-tail" pathLength="1" d="M43 43L51 51" fill="none" stroke="#EAF0FF" stroke-width="6" stroke-linecap="round"/><circle class="lm-node" cx="55" cy="55" r="4.6" fill="#54c8ff"/><circle class="lm-sat" cx="47" cy="13.5" r="3" fill="#3D7BFF"/></svg>
-      <span class="preloader__name" aria-hidden="true">QUESTVERSE<i>SOLUTIONS</i></span>
-      <span class="preloader__count"><span id="preloader-count">0</span>%</span>
+<header class="studio-header">
+  <div class="studio-logo"><img class="studio-logo-mark" src="assets/favicon.svg" alt="" width="26" height="26"> <span>Questverse</span> <span class="sub">Studio</span></div>
+  <nav>
+    <a href="tasks.html">المهام</a>
+    <a href="login.html">تسجيل الدخول</a>
+    <a href="talent-login.html?mode=signup" class="studio-btn studio-btn-primary" style="padding:8px 18px;">حساب متسجّل جديد</a>
+  </nav>
+</header>
+
+<main class="studio-shell">
+  <div style="text-align:center; margin-bottom:32px;">
+    <div class="studio-eyebrow">استوديو التسجيل الصوتي</div>
+    <h1 class="studio-title" style="font-size:1.9rem;">سجّل، سلّم، خلاص.</h1>
+    <p class="studio-subtitle">منصة لتسجيل الجمل الصوتية لصالح مهام التدريب.</p>
+  </div>
+
+  <div class="studio-card" style="border-color:var(--studio-accent);">
+    <h3 style="margin-top:0;">🎤 متسجّل — عايز تسجّل صوت؟</h3>
+    <p class="studio-subtitle" style="margin-bottom:16px;">اعمل حساب بإيميلك، اختار مهمة، اختار كود الليدر بتاعك، وابدأ تسجّل.</p>
+    <a href="talent-login.html?mode=signup" class="studio-btn studio-btn-primary studio-btn-block">إنشاء حساب متسجّل</a>
+    <div class="studio-grid cols-2" style="margin-top:10px;">
+      <a href="talent-login.html" class="studio-btn studio-btn-secondary studio-btn-block">عندي حساب</a>
+      <a href="tasks.html" class="studio-btn studio-btn-secondary studio-btn-block">شوف المهام المتاحة</a>
     </div>
   </div>
 
-  <!-- Skippable intro (first visit per session) -->
-  <div class="intro" id="intro" hidden><div class="intro__wm"></div><button class="intro__skip" id="intro-skip" type="button">Skip intro</button></div>
-
-  <!-- Page transition curtain -->
-  <div class="curtain" id="curtain" aria-hidden="true"><svg class="curtain__mark" viewBox="0 0 64 64" width="56" height="56"><path class="lm-ring" pathLength="1" d="M40 47.32A20 20 0 1 1 47.32 40" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path class="lm-bar lm-b1" d="M23.5 26.5v7" fill="none" stroke="#3D7BFF" stroke-width="4" stroke-linecap="round"/><path class="lm-bar lm-b2" d="M30 21v18" fill="none" stroke="#54c8ff" stroke-width="4" stroke-linecap="round"/><path class="lm-bar lm-b3" d="M36.5 25v10" fill="none" stroke="#3D7BFF" stroke-width="4" stroke-linecap="round"/><path class="lm-tail" pathLength="1" d="M43 43L51 51" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><circle class="lm-node" cx="55" cy="55" r="4.6" fill="#54c8ff"/><circle class="lm-sat" cx="47" cy="13.5" r="3" fill="#3D7BFF"/></svg></div>
-
-  <!-- Fixed 3D world (decorative; all content is real DOM text) -->
-  <canvas id="world" class="world" aria-hidden="true"></canvas>
-  <div class="fx-vignette" aria-hidden="true"></div>
-  <div class="fx-grain" aria-hidden="true"></div>
-  <div class="rail" id="rail" aria-hidden="true"><i></i></div>
-
-  <header class="nav" id="nav"></header>
-  <div class="menu" id="menu" hidden></div>
-
-  <main id="view" class="view" tabindex="-1"><!--prerender:start--><div class="container prerendered"><h1>Fluent humans. Smarter machines.</h1><p>Human expertise in every language, turned into the data that trains better AI.</p><h2>Smart Data, Human Expertise</h2><p>Trained native speakers and clear workflows, so your model learns from accurate data.</p><h2>11 disciplines.</h2><ul><li>Speech &amp; Voice — Scripted and spontaneous speech, recorded and labeled by native speakers in the rooms, cars and streets your users actually live in.</li><li>Data Collection — Text, audio, image and video captured to your specification by vetted contributors, with consent and metadata attached to every file.</li><li>Data Annotation — Text, audio, image and video annotated by trained specialists who understand the language and the culture behind the content.</li><li>AI Model Evaluation — Native-speaker evaluators rate accuracy, fluency, safety and cultural fit, so you ship with evidence instead of hope.</li><li>Quality Assurance — Quality is designed before production: gold examples, calibration, layered review, issue taxonomy and a delivery report that separates accepted work from open questions.</li><li>Industry Solutions — Programs built around the vocabulary, regulation and edge cases of your industry, with contributors who know the field.</li><li>Translation &amp; Localization — Datasets, prompts and products translated and adapted by native linguists, so your AI sounds local everywhere it speaks.</li><li>Generative AI Services — RLHF, red-teaming, fine-tuning data and prompt evaluation from skilled, native-speaking experts in every language you serve.</li><li>Off-the-Shelf Datasets — Licensable datasets for object detection, instruction tuning, speech recognition and image classification, documented so you know exactly what you are buying.</li><li>Data Evaluation — Training data validation, AI model evaluation, audio and speech data review and search relevance judgments by calibrated human raters.</li><li>Transcription — Audio, image and video transcription by trained native transcribers, with secure handling for high-volume programs.</li></ul><h2>FAQ</h2><h3>Which languages do you cover?</h3><p>Share your target locales and we confirm coverage and timelines before work starts.</p><h3>How do you keep our data secure?</h3><p>Limited access, signed NDAs, and storage and deletion rules agreed up front.</p><h3>How do you control quality?</h3><p>Qualified contributors, layered review, and quality reports during the project.</p><h3>Can we start with a pilot?</h3><p>Yes. A small pilot batch proves quality before you commit to full volume.</p><h3>How is pricing structured?</h3><p>Per unit, per hour, or a fixed fee. Every quote is itemized.</p></div><!--prerender:end--></main>
-  <footer id="footer" class="footer"></footer>
-
-  <div class="sticky" id="sticky" aria-hidden="true"></div>
-  <a class="wa-float magnetic" id="wa-float" target="_blank" rel="noopener" aria-label="WhatsApp"></a>
-
-  <div class="palette" id="palette" role="dialog" aria-modal="true" aria-labelledby="cp-title" hidden>
-    <div class="palette__box">
-      <h2 class="sr-only" id="cp-title">Search</h2>
-      <div class="palette__in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="cp-input" type="text" role="combobox" aria-expanded="true" aria-controls="cp-list" aria-autocomplete="list" autocomplete="off" /><kbd>Esc</kbd></div>
-      <ul id="cp-list" class="palette__list" role="listbox" aria-labelledby="cp-title"></ul>
-      <p id="cp-empty" class="palette__empty" hidden></p>
-      <p id="cp-hint" class="palette__hint"></p>
-    </div>
+  <div class="studio-card">
+    <h3 style="margin-top:0;">🔑 عندي حساب بالفعل</h3>
+    <p class="studio-subtitle" style="margin-bottom:16px;">حسابات الليدر والـ QA بيعملها الهيد ليدر. ادخل من هنا لو عندك حساب.</p>
+    <a href="login.html" class="studio-btn studio-btn-secondary studio-btn-block">تسجيل الدخول</a>
   </div>
+</main>
 
-  <div class="consent" id="consent" role="region" aria-label="Privacy" hidden></div>
-
-
-  <noscript><div class="noscript">Questverse needs JavaScript for navigation. Email us at nativemind.contact@gmail.com.</div></noscript>
-
-  <!-- Pinned, free libraries -->
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <!-- Site (order matters). Other dictionaries in js/i18n/ load on demand. -->
-  <script defer src="js/config.js"></script>
-  <script defer src="js/i18n/en.js"></script>
-  <script defer src="js/core.js"></script>
-  <script defer src="js/content.js"></script>
-  <script defer src="js/illustrations.js"></script>
-  <script defer src="js/scene.js"></script>
-  <script defer src="js/pages.js"></script>
-  <script defer src="js/features.js"></script>
-  <script defer src="js/app.js"></script>
 </body>
 </html>
