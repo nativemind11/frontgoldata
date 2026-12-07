@@ -3,14 +3,14 @@
    NEVER put the Supabase service_role / secret key here. */
 window.QV_CONFIG = {
   // Supabase project URL, e.g. "https://abcdefgh.supabase.co"
-  supabaseUrl: "",
+  supabaseUrl: "https://hyziecjwfnwfepuwabus.supabase.co",
   // Supabase publishable (anon) key. Safe in the browser: every table is protected by RLS.
-  supabaseKey: "",
+  supabaseKey: "sb_publishable_hOWn5yubd1hG1URJFoE5Qw_Nv9TNwiM",
   // Backend origin that serves /api/workspace/* and /api/studio/* (the Vercel project), no trailing slash.
   apiBase: "",
   // Public address of this Workspace folder, no trailing slash (e.g. "https://work.example.com/workspace").
   // Empty = worked out from the current page. Must match WORKSPACE_URL on the backend and the Supabase Redirect URLs.
-  workspaceUrl: "",
+  workspaceUrl: "https://nativemind11.github.io/questverse-frontend/workspace",
   // Shows the Studio card on the home page. The Studio reads this same sign-in.
   studioReady: true,
   // Where the Studio lives, relative to this folder.
