@@ -1,2 +1,4 @@
 User-agent: *
-Disallow: /
+Allow: /
+
+Sitemap: https://nativemind11.github.io/frontgoldata/sitemap.xml
