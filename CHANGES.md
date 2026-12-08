@@ -1,5 +1,16 @@
 # Changes
 
+## 2026-12-08 — Section 13 item 8a: money base (WRITTEN, NOT TESTED)
+- NEW migration `workspace/supabase/migrations/002_earnings.sql`: commission tables, `earnings_ledger` + RLS, triggers (pending / confirmed / void), backfill.
+- Studio API: `config/studioCommission.js`, commission accepted on publish and edit. Frontend: commission field on both pages + 3 texts in 5 dictionaries.
+- RUN: `node --check` only. NOT RUN: the SQL, any test, any browser.
+
+## 2026-12-08 — Section 13 item 7: voice projects (WRITTEN, NOT TESTED)
+- Backend: NEW `workspace/supabase/migrations/001_voice_projects.sql` (projects + RLS, my_projects(), admin_studio_tasks(), close sync). No API code, no new env vars.
+- Frontend: NEW `workspace/projects.html`, `workspace/js/pages/projects.js`; nav entry and titles.
+- RUN: `node --check` only. NOT RUN: the SQL, any test, any browser.
+- Not included: "added to a project" email, prefilled publish page, deep link to one task, project cards on the home page, editing title/description.
+
 ## 2026-12-08 — Section 13 item 6: go-live (frontend repo: one file added)
 - Nothing removed. 7 root files (`js/studio-i18n-core.js`, `js/studio-queue.js`, `js/studio-task-card.js`, `js/studio-workitem.js`, `js/wav-engine.js`, `js/wav-recorder.js`, `js/waveform.js`) are byte-identical to their `studio/js/` copy, but the OLD Studio pages still left at the root (`recording.html`, `tasks.html`, `feedback.html` ...) load them, so removing them alone would half-break those pages. The whole set of old root Studio files should go in ONE step the owner approves: the list and a ready command are in the backend repo, `docs/STALE-FILES.md`.
 - NEW `studio/robots.txt` (`Disallow: /`, same as `workspace/robots.txt`; only the Workspace had one). It only takes effect when the site sits at the root of its own domain.
