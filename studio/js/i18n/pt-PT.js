@@ -1569,5 +1569,8 @@
   "دعوة قادة الفرق ومراجعي الجودة بقت من صفحة الدعوات في الـ Workspace.": "Os líderes e os revisores de QA são agora convidados na página de convites do Workspace.",
   "فتح صفحة الدعوات": "Abrir a página de convites",
   "إعادة المحاولة": "Tentar novamente",
-  "فتح الـ Workspace": "Abrir o Workspace"
+  "فتح الـ Workspace": "Abrir o Workspace",
+  "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Comissão do chefe de equipa por gravação aceite ($)",
+  "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Opcional. Deixe em branco se não houver comissão. Os colaboradores nunca a veem.",
+  "العمولة لازم تكون رقم أكبر من صفر.": "A comissão tem de ser um número superior a zero."
 };

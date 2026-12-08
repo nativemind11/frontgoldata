@@ -55,6 +55,12 @@
     </div>
 
     <div class="studio-field">
+      <label for="t-commission">عمولة قائد الفريق لكل تسجيل مقبول ($)</label>
+      <input type="text" id="t-commission" inputmode="decimal" autocomplete="off" dir="ltr" style="max-width:220px;">
+      <p class="studio-hint">اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.</p>
+    </div>
+
+    <div class="studio-field">
       <label class="fb-check"><input type="checkbox" id="t-has-price"> إضافة سعر للتاسك (بالدولار)</label>
       <div id="t-price-box" class="hidden" style="margin-top:8px;">
         <label for="t-price">سعر التاسك بالدولار ($)</label>
@@ -599,6 +605,12 @@
       errorBox.style.display = "block";
       return;
     }
+    const commissionText = document.getElementById("t-commission").value.trim().replace(/^\$/, "").trim();
+    if (commissionText && !NMPrice.valid(commissionText)) {
+      errorBox.textContent = "العمولة لازم تكون رقم أكبر من صفر.";
+      errorBox.style.display = "block";
+      return;
+    }
     // v14: an optional deadline — checked now so a mistake shows up here; the exact moment is worked out again when the task is published
     const deadlineCheck = NMDeadline.readForm("t");
     if (deadlineCheck.error) {
@@ -627,6 +639,7 @@
         useAgeBrackets, useReferenceAudio, scriptMode, identityMode, direct,
         ...(accessPassword ? { accessPassword } : {}),
         ...(priceOn ? { price: priceText } : {}),
+        ...(commissionText ? { commission: commissionText } : {}),
         ...(skipQa ? { skipQa: true } : {}),
         quotas: collectQuotas(),
         ...(leaderQuotas ? { leaderQuotas } : {}),

@@ -6,7 +6,7 @@ window.QV_I18N.en = {
   "foot.line": "© {year} Questverse · Private team workspace",
   "title.home": "Home", "title.signin": "Sign in", "title.signup": "Create account", "title.reset": "Reset password",
   "title.accept": "Accept invitation", "title.complete": "Complete your profile", "title.team": "Team",
-  "title.invitations": "Invitations", "title.announcements": "Announcements", "title.profile": "Profile",
+  "title.invitations": "Invitations", "title.announcements": "Announcements","title.projects": "Projects", "title.profile": "Profile",
 
   "nav.label": "Main", "nav.home": "Home", "nav.team": "Team", "nav.myTeam": "My team", "nav.invitations": "Invitations",
   "nav.announcements": "Announcements", "nav.profile": "Profile", "nav.studio": "Studio", "nav.signOut": "Sign out",

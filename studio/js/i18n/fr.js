@@ -1569,5 +1569,8 @@
   "دعوة قادة الفرق ومراجعي الجودة بقت من صفحة الدعوات في الـ Workspace.": "Les leaders et les relecteurs QA sont désormais invités depuis la page Invitations du Workspace.",
   "فتح صفحة الدعوات": "Ouvrir la page des invitations",
   "إعادة المحاولة": "Réessayer",
-  "فتح الـ Workspace": "Ouvrir le Workspace"
+  "فتح الـ Workspace": "Ouvrir le Workspace",
+  "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Commission du chef d’équipe par enregistrement accepté ($)",
+  "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Facultatif. Laissez vide s’il n’y a pas de commission. Les contributeurs ne la voient jamais.",
+  "العمولة لازم تكون رقم أكبر من صفر.": "La commission doit être un nombre supérieur à zéro."
 };

@@ -59,6 +59,12 @@
         <textarea id="e-instructions" rows="4" placeholder="مثال: اقعد في مكان هادي، وماتسجّلش من مايك خارجي."></textarea>
         <p class="studio-hint">بتظهر للعضو قبل أول جملة، ولازم يدوس "فهمت" عشان يبدأ.</p>
       </div>
+    <div class="studio-field">
+      <label for="e-commission">عمولة قائد الفريق لكل تسجيل مقبول ($)</label>
+      <input type="text" id="e-commission" inputmode="decimal" autocomplete="off" dir="ltr" style="max-width:220px;">
+      <p class="studio-hint">اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.</p>
+    </div>
+
       <div class="studio-field">
         <label class="fb-check"><input type="checkbox" id="e-has-price"> إضافة سعر للتاسك (بالدولار)</label>
         <div id="e-price-box" class="hidden" style="margin-top:8px;">
@@ -391,6 +397,7 @@
     $("e-has-price").checked = hasPrice;
     $("e-price").value = hasPrice ? String(Number(task.price_usd)) : "";
     $("e-price-box").classList.toggle("hidden", !hasPrice);
+    $("e-commission").value = task.leader_commission_usd == null ? "" : String(task.leader_commission_usd);
     $("e-ref-audio").checked = task.use_reference_audio !== false;
     $("e-skip-qa").checked = task.skip_qa === true;
     NMDeadline.fillForm("e", task.deadline_at || null);     // v14
@@ -463,6 +470,8 @@
     const priceOn = $("e-has-price").checked;
     const priceText = priceOn ? $("e-price").value.trim().replace(/^\$/, "").trim() : "";
     if (priceOn && !NMPrice.valid(priceText)) return showMsg("basic-error", "اكتب سعر التاسك بالدولار (رقم أكبر من صفر، مثال: 5 أو 12.50) أو شيل علامة إضافة السعر.");
+    const commissionText = $("e-commission").value.trim().replace(/^\$/, "").trim();
+    if (commissionText && !NMPrice.valid(commissionText)) return showMsg("basic-error", "العمولة لازم تكون رقم أكبر من صفر.");
     // v14: deadline. Unticked = no deadline. Saving without touching it sends the same moment back, which changes nothing.
     const dl = NMDeadline.readForm("e");
     if (dl.error) return showMsg("basic-error", dl.error);
@@ -471,6 +480,7 @@
         task = await NMStudio.apiUpdateTask(taskId, {
           title, instructions: $("e-instructions").value,
           price: priceOn ? priceText : null,
+          commission: commissionText || null,
           deadlineAt: dl.on ? dl.iso : null,
           skipQa: $("e-skip-qa").checked,
           reworkHours, idleHours, useReferenceAudio: $("e-ref-audio").checked,

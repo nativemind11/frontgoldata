@@ -1572,5 +1572,8 @@
   "دعوة قادة الفرق ومراجعي الجودة بقت من صفحة الدعوات في الـ Workspace.": "Team Leads and quality reviewers are now invited from the Invitations page in the Workspace.",
   "فتح صفحة الدعوات": "Open the invitations page",
   "إعادة المحاولة": "Try again",
-  "فتح الـ Workspace": "Open the Workspace"
+  "فتح الـ Workspace": "Open the Workspace",
+  "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Team lead commission per accepted recording ($)",
+  "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Optional. Leave empty for no commission. Contributors never see it.",
+  "العمولة لازم تكون رقم أكبر من صفر.": "The commission must be a number above zero."
 };

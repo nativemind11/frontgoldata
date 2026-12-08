@@ -1569,5 +1569,8 @@
   "دعوة قادة الفرق ومراجعي الجودة بقت من صفحة الدعوات في الـ Workspace.": "Leader und QA-Prüfer werden jetzt über die Einladungsseite im Workspace eingeladen.",
   "فتح صفحة الدعوات": "Einladungsseite öffnen",
   "إعادة المحاولة": "Erneut versuchen",
-  "فتح الـ Workspace": "Workspace öffnen"
+  "فتح الـ Workspace": "Workspace öffnen",
+  "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Provision der Teamleitung pro akzeptierter Aufnahme ($)",
+  "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Optional. Leer lassen, wenn es keine Provision gibt. Mitwirkende sehen sie nie.",
+  "العمولة لازم تكون رقم أكبر من صفر.": "Die Provision muss eine Zahl über null sein."
 };
