@@ -7,7 +7,7 @@ window.QV_CONFIG = {
   // Supabase publishable (anon) key. Safe in the browser: every table is protected by RLS.
   supabaseKey: "sb_publishable_hOWn5yubd1hG1URJFoE5Qw_Nv9TNwiM",
   // Backend origin that serves /api/workspace/* and /api/studio/* (the Vercel project), no trailing slash.
-  apiBase: "",
+  apiBase: "https://backgoldata.vercel.app",
   // Public address of this Workspace folder, no trailing slash (e.g. "https://work.example.com/workspace").
   // Empty = worked out from the current page. Must match WORKSPACE_URL on the backend and the Supabase Redirect URLs.
   workspaceUrl: "https://nativemind11.github.io/questverse-frontend/workspace",
