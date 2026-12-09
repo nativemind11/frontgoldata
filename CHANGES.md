@@ -1,5 +1,35 @@
 # Changes
 
+## 2026-12-09 — Item 10 part 2: per-page layout (CSS only)
+- `studio-redesign.css` now also sets layouts: recording (centred column, sticky progress, big sentence, wrapping controls), QA review (sticky submit bar), contributor dashboard (scrolling tabs, responsive quest grid), admin pages (action row).
+- RUN: 14 pages x ar/en x 360/1280 px with a mocked API: no sideways scroll, no script errors. NOT SEEN: the recording page and QA review with real content (the recording page redirects without a real session id), so those two layouts were never looked at.
+
+## 2026-12-09 — Studio browser check (mocked) + fix
+- FIXED: `publish-task.html` (auto-link to project) and `studio/js/studio-leader-commission.js` used an undefined `QVS`; now `window.QVStudio.authFetch`. Both would have failed silently.
+- RUN: headless Chromium over 14 Studio pages x ar/en x 360/1280 px with the API MOCKED (empty data): no sideways scroll, no script errors apart from the mock's wrong data shape; 2 screenshots looked at (tasks, admin dashboard, Arabic, 360 px).
+- NOT RUN: real data, the recording page's microphone, QA review with real clips, light theme, a real phone.
+- NOT DONE: per-page layout changes (moving elements).
+
+## 2026-12-09 — Section 13 item 10: Studio redesign layer (WRITTEN, NOT SEEN IN A BROWSER)
+- NEW `studio/css/studio-redesign.css`, linked after `shell.css` on every Studio page that uses `studio.css`: cards, buttons, forms, tables, badges, tabs, empty states, focus rings, phone sizes. CSS only: no id, class or script touched.
+- NOT DONE: new page layouts (moving things around) per page. RUN: brace count only. NOT RUN: any browser, screenshot, Arabic or phone check.
+
+## 2026-12-09 — Section 13 item 9: Studio emails (WRITTEN, NOT TESTED)
+- NEW migration `003_notifications.sql` (queue + triggers), `workspace/config/notify.js`, `/api/workspace/notify`, `studio/config/studioNotify.js`, daily cron. Env: INTERNAL_NOTIFY_SECRET, CRON_SECRET, optional WORKSPACE_API_URL.
+- 8 events, ar/en/de/fr, mute respected except rework. Link goes to the Projects page. 8 emails per run; the rest go on the next action or the daily cron.
+- RUN: `node --check`, templates built once. NOT RUN: SQL, tests, real sending.
+
+## 2026-12-09 — Leftovers of items 7 and 8 (WRITTEN, NOT TESTED)
+- Publish page takes the project title and links the new task to it; contributor "Open in Studio" puts that task first.
+- Project cards on the home page; admin edits a project's title and description.
+- Price hint no longer says team leads see it. Per-leader commission on edit-task (2 new API routes). No migration.
+- RUN: `node --check` only. NOT RUN: any test or browser.
+
+## 2026-12-08 — Section 13 item 8b: money screens (WRITTEN, NOT TESTED)
+- NEW `workspace/earnings.html` (My earnings / My commission / Payouts with CSV), `POST /api/workspace/payouts` + "paid" email (ar, en, de, fr). No new migration, no new env vars.
+- Team leads no longer receive members' rates from the Studio API; `/leader/earnings` answers 410. Old tests of that route will need rewriting to this rule.
+- RUN: `node --check`; the "paid" template built once per language. NOT RUN: any test, browser, real payment email.
+
 ## 2026-12-08 — Section 13 item 8a: money base (WRITTEN, NOT TESTED)
 - NEW migration `workspace/supabase/migrations/002_earnings.sql`: commission tables, `earnings_ledger` + RLS, triggers (pending / confirmed / void), backfill.
 - Studio API: `config/studioCommission.js`, commission accepted on publish and edit. Frontend: commission field on both pages + 3 texts in 5 dictionaries.

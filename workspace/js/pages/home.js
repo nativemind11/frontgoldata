@@ -50,6 +50,15 @@ QVU.boot(async function () {
     side.innerHTML = '<div class="grid" style="grid-template-columns:1fr">' + studioCard + link("profile.html", "nav.profile", "home.go.profile") + "</div>";
   }
 
+  if (me.role !== "qa") {
+    QV.rest("rpc/my_projects", { method: "POST", body: {} }).then(function (r) {
+      var open = r.ok && Array.isArray(r.data) ? r.data.filter(function (p) { return p.status !== "closed"; }).slice(0, 6) : [];
+      if (open.length) top.insertAdjacentHTML("beforeend", '<div class="grid" style="margin-block-start:var(--s-4)">' + open.map(function (p) {
+        return '<a class="card link-card" href="projects.html"><h3>' + esc(p.title) + "</h3><p>" + esc(p.ref) + (p.deadline ? " · " + esc(QVI.date(p.deadline)) : "") + (p.rate ? " · $" + esc(String(p.rate)) : "") + "</p></a>";
+      }).join("") + "</div>");
+    });
+  }
+
   var a = await QV.rest("announcements?select=id,title,body,audience,created_at&order=created_at.desc&limit=3");
   var box = QVU.$("#ann");
   var list = a.ok && Array.isArray(a.data) ? a.data : null;

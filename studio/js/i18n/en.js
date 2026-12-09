@@ -1430,7 +1430,7 @@
   "إضافة سعر للتاسك (بالدولار)": "Add a price to the task (USD)",
   "سعر التاسك بالدولار ($)": "Task price in US dollars ($)",
   "مثال: 5 أو 12.50": "e.g. 5 or 12.50",
-  "السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وقادة الفرق وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.": "The price is optional. If you add it, it shows on the task for contributors and team leads, and in their received tasks. You can change or remove it later from Edit task.",
+  "السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.": "The price is optional. If you add it, contributors see it on the task and in their received tasks. You can change or remove it later from Edit task.",
   "اكتب سعر التاسك بالدولار (رقم أكبر من صفر، مثال: 5 أو 12.50) أو شيل علامة إضافة السعر.": "Enter the task price in dollars (a number above zero, e.g. 5 or 12.50) or untick Add a price.",
   "سعر التاسك:": "Task price:",
   "سعر التاسك": "Task price",
@@ -1575,5 +1575,9 @@
   "فتح الـ Workspace": "Open the Workspace",
   "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Team lead commission per accepted recording ($)",
   "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Optional. Leave empty for no commission. Contributors never see it.",
-  "العمولة لازم تكون رقم أكبر من صفر.": "The commission must be a number above zero."
+  "العمولة لازم تكون رقم أكبر من صفر.": "The commission must be a number above zero.",
+  "عمولتي": "My commission",
+  "عمولة خاصة لقائد معيّن": "Special commission for one team lead",
+  "حفظ العمولة": "Save commission",
+  "✓ اتحفظت": "✓ Saved"
 };

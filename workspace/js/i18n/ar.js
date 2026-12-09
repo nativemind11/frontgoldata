@@ -6,7 +6,7 @@ window.QV_I18N.ar = {
   "foot.line": "© {year} Questverse · مساحة عمل خاصة بالفريق",
   "title.home": "الرئيسية", "title.signin": "تسجيل الدخول", "title.signup": "إنشاء حساب", "title.reset": "إعادة تعيين كلمة المرور",
   "title.accept": "قبول الدعوة", "title.complete": "إكمال الملف الشخصي", "title.team": "الفريق",
-  "title.invitations": "الدعوات", "title.announcements": "الإعلانات","title.projects": "المشاريع", "title.profile": "الملف الشخصي",
+  "title.invitations": "الدعوات", "title.announcements": "الإعلانات","title.projects": "المشاريع","title.earnings": "الأرباح", "title.profile": "الملف الشخصي",
 
   "nav.label": "القائمة الرئيسية", "nav.home": "الرئيسية", "nav.team": "الفريق", "nav.myTeam": "فريقي", "nav.invitations": "الدعوات",
   "nav.announcements": "الإعلانات", "nav.profile": "الملف الشخصي", "nav.studio": "الاستوديو", "nav.signOut": "تسجيل الخروج",

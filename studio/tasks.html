@@ -20,6 +20,7 @@
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="../workspace/css/shell.css">
+<link rel="stylesheet" href="css/studio-redesign.css">
 <script src="../workspace/js/shell.js"></script>
 <script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
@@ -67,6 +68,8 @@
         wrap.innerHTML = `<div class="studio-empty"><div class="icon">🎙️</div><p>لسه مفيش تاسكات متاحة دلوقتي. تابعنا وارجع تاني بعد شوية.</p></div>`;
         return;
       }
+      const wanted = new URLSearchParams(location.search).get("task");
+      tasksCache.sort((a, b) => (b.id === wanted) - (a.id === wanted));
       wrap.innerHTML = tasksCache.map(t => NMTaskCard.html(t, {
         button: `<button class="studio-btn studio-btn-primary studio-btn-block" onclick="openPicker('${t.id}')"><span>ابدأ التسجيل</span></button>`,
       })).join("");

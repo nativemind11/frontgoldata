@@ -1429,7 +1429,7 @@
   "إضافة سعر للتاسك (بالدولار)": "Ajouter un prix à la tâche (USD)",
   "سعر التاسك بالدولار ($)": "Prix de la tâche en dollars US ($)",
   "مثال: 5 أو 12.50": "p. ex. 5 ou 12,50",
-  "السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وقادة الفرق وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.": "Le prix est facultatif. Si vous l'indiquez, il s'affiche sur la tâche pour les talents et les chefs d'équipe, ainsi que dans leurs tâches reçues. Vous pourrez le modifier ou le supprimer plus tard dans « Modifier la tâche ».",
+  "السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.": "Le prix est facultatif. Si vous l’ajoutez, les contributeurs le voient sur la tâche et dans leurs tâches reçues. Vous pourrez le modifier ou le retirer plus tard.",
   "اكتب سعر التاسك بالدولار (رقم أكبر من صفر، مثال: 5 أو 12.50) أو شيل علامة إضافة السعر.": "Saisissez le prix de la tâche en dollars (un nombre supérieur à zéro, p. ex. 5 ou 12,50) ou décochez « Ajouter un prix ».",
   "سعر التاسك:": "Prix de la tâche :",
   "سعر التاسك": "Prix de la tâche",
@@ -1572,5 +1572,9 @@
   "فتح الـ Workspace": "Ouvrir le Workspace",
   "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Commission du chef d’équipe par enregistrement accepté ($)",
   "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Facultatif. Laissez vide s’il n’y a pas de commission. Les contributeurs ne la voient jamais.",
-  "العمولة لازم تكون رقم أكبر من صفر.": "La commission doit être un nombre supérieur à zéro."
+  "العمولة لازم تكون رقم أكبر من صفر.": "La commission doit être un nombre supérieur à zéro.",
+  "عمولتي": "Ma commission",
+  "عمولة خاصة لقائد معيّن": "Commission spéciale pour un chef d’équipe",
+  "حفظ العمولة": "Enregistrer la commission",
+  "✓ اتحفظت": "✓ Enregistré"
 };

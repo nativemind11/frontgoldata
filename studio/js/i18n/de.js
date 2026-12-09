@@ -1429,7 +1429,7 @@
   "إضافة سعر للتاسك (بالدولار)": "Der Aufgabe einen Preis hinzufügen (USD)",
   "سعر التاسك بالدولار ($)": "Aufgabenpreis in US-Dollar ($)",
   "مثال: 5 أو 12.50": "z. B. 5 oder 12,50",
-  "السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وقادة الفرق وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.": "Der Preis ist optional. Wenn Sie ihn angeben, wird er bei der Aufgabe für Talente und Leader sowie in deren erhaltenen Aufgaben angezeigt. Sie können ihn später unter „Aufgabe bearbeiten“ ändern oder entfernen.",
+  "السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.": "Der Preis ist optional. Wenn Sie ihn angeben, sehen ihn die Mitwirkenden beim Task und bei ihren erhaltenen Tasks. Sie können ihn später unter „Task bearbeiten“ ändern oder entfernen.",
   "اكتب سعر التاسك بالدولار (رقم أكبر من صفر، مثال: 5 أو 12.50) أو شيل علامة إضافة السعر.": "Geben Sie den Aufgabenpreis in Dollar ein (eine Zahl größer als null, z. B. 5 oder 12,50) oder deaktivieren Sie „Preis hinzufügen“.",
   "سعر التاسك:": "Aufgabenpreis:",
   "سعر التاسك": "Aufgabenpreis",
@@ -1572,5 +1572,9 @@
   "فتح الـ Workspace": "Workspace öffnen",
   "عمولة قائد الفريق لكل تسجيل مقبول ($)": "Provision der Teamleitung pro akzeptierter Aufnahme ($)",
   "اختياري. سيبها فاضية لو مفيش عمولة. الأعضاء مش بيشوفوها.": "Optional. Leer lassen, wenn es keine Provision gibt. Mitwirkende sehen sie nie.",
-  "العمولة لازم تكون رقم أكبر من صفر.": "Die Provision muss eine Zahl über null sein."
+  "العمولة لازم تكون رقم أكبر من صفر.": "Die Provision muss eine Zahl über null sein.",
+  "عمولتي": "Meine Provision",
+  "عمولة خاصة لقائد معيّن": "Sonderprovision für eine Teamleitung",
+  "حفظ العمولة": "Provision speichern",
+  "✓ اتحفظت": "✓ Gespeichert"
 };

@@ -19,6 +19,7 @@
     myTeam: ["فريقي", "My team", "Mein Team", "Mon équipe", "Η ομάδα μου", "A minha equipa"],
     invitations: ["الدعوات", "Invitations", "Einladungen", "Invitations", "Προσκλήσεις", "Convites"],
     announcements: ["الإعلانات", "Announcements", "Mitteilungen", "Annonces", "Ανακοινώσεις", "Anúncios"],
+    earnings: ["الأرباح", "Earnings", "Einnahmen", "Revenus", "Έσοδα", "Ganhos"],
     projects: ["المشاريع", "Projects", "Projekte", "Projets", "Έργα", "Projetos"],
     profile: ["الملف الشخصي", "Profile", "Profil", "Profil", "Προφίλ", "Perfil"],
     dashboard: ["لوحة التحكم", "Dashboard", "Übersicht", "Tableau de bord", "Πίνακας ελέγχου", "Painel"],
@@ -99,6 +100,7 @@
     if (role === "admin") ws.push([W + "team.html", "team"], [W + "invitations.html", "invitations"]);
     if (role === "leader") ws.push([W + "team.html", "myTeam"]);
     ws.push([W + "projects.html", "projects"]);
+    if (role === "admin" || role === "leader" || role === "contributor") ws.push([W + "earnings.html", "earnings"]);
     ws.push([W + "announcements.html", "announcements"], [W + "profile.html", "profile"]);
     var out = [["workspace", ws]];
     if (window.QV_CONFIG && window.QV_CONFIG.studioReady === false) return out;

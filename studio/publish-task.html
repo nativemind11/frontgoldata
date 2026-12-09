@@ -20,6 +20,7 @@
 <meta name="twitter:description" content="سجّل جملك الصوتية وسلّمها بسهولة · Record and submit voice tasks">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="../workspace/css/shell.css">
+<link rel="stylesheet" href="css/studio-redesign.css">
 <script src="../workspace/js/shell.js"></script>
 <script src="../workspace/js/config.js"></script>
 <script src="js/config.js"></script>
@@ -65,7 +66,7 @@
       <div id="t-price-box" class="hidden" style="margin-top:8px;">
         <label for="t-price">سعر التاسك بالدولار ($)</label>
         <input type="text" id="t-price" inputmode="decimal" autocomplete="off" dir="ltr" placeholder="مثال: 5 أو 12.50" style="max-width:220px;">
-        <p class="studio-hint" style="margin-top:6px;">السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وقادة الفرق وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.</p>
+        <p class="studio-hint" style="margin-top:6px;">السعر اختياري. لو أضفته بيظهر على التاسك عند الأعضاء وفي تاسكاتهم المتسلّمة. تقدر تغيّره أو تشيله بعد كده من تعديل التاسك.</p>
       </div>
     </div>
 
@@ -331,6 +332,16 @@
   });
 
   let createdTask = null;
+  const fromProject = new URLSearchParams(location.search);
+  if (fromProject.get("title")) document.getElementById("t-title").value = fromProject.get("title");
+  async function linkProject() {
+    const id = fromProject.get("project"), C = window.QV_CONFIG || {};
+    if (!/^[0-9a-f-]{36}$/i.test(id || "") || !createdTask) return;
+    try {
+      await window.QVStudio.authFetch(`${C.supabaseUrl.replace(/\/+$/, "")}/rest/v1/projects?id=eq.${id}&studio_task_id=is.null`,
+        { method: "PATCH", headers: { apikey: C.supabaseKey, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify({ studio_task_id: createdTask.id }) });
+    } catch (_) {}   // the Projects page can still link it by hand
+  }
   let createdPassword = "";            // shown once on the review step — the server keeps only a hash
   let currentSamples = [];
   let namesUploaded = false;
@@ -771,6 +782,7 @@
   });
 
   async function renderReview() {
+    await linkProject();
     try { createdTask = (await NMStudio.apiGetTaskDetail(createdTask.id)).task; } catch (_) {}    // fresh places (scripts / codes limit them)
     const slots = createdTask.slots || [];
     // every Arabic word in its own <span> so the English switch can translate each one
